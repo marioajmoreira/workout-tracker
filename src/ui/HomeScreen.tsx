@@ -1,0 +1,91 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useNavigate } from 'react-router-dom'
+import { db } from '../data/db'
+import { softDelete } from '../data/repo'
+import { formatDate } from '../domain/dates'
+import type { Routine } from '../domain/types'
+import { Screen, Segmented, useDraft, useProfile } from './common'
+
+function describe(r: Routine) {
+  const b = r.definition.blocks[0]
+  if (!b) return 'Empty'
+  const n = r.definition.blocks.reduce((k, x) => k + x.slots.length, 0)
+  return b.method === 'TABATA'
+    ? `Tabata · ${b.tabata?.workS ?? 20}s / ${b.tabata?.restS ?? 10}s × ${b.tabata?.rounds ?? b.rounds} · ${n} exercises`
+    : `Interval · ${n} exercises · ${b.rounds} rounds`
+}
+
+export function HomeScreen() {
+  const [profile, setProfile] = useProfile()
+  const routines = useLiveQuery(() => db.routines.filter((r) => !r.deleted).sortBy('name'), []) ?? []
+  const { setDraft, reset } = useDraft()
+  const nav = useNavigate()
+
+  const edit = (r: Routine) => {
+    const b = r.definition.blocks[0]
+    setDraft({
+      routineId: r.id,
+      name: r.name,
+      method: b?.method ?? 'INTERVAL',
+      rounds: b?.method === 'TABATA' ? (b.tabata?.rounds ?? 8) : (b?.rounds ?? 3),
+      slots: r.definition.blocks.flatMap((x) => x.slots),
+    })
+    nav('/playlist')
+  }
+
+  return (
+    <Screen title="Hi Mario">
+      <Segmented
+        label="Equipment profile"
+        value={profile}
+        options={[
+          { value: 'Home', label: 'Home' },
+          { value: 'Gym', label: 'Gym' },
+        ]}
+        onChange={setProfile}
+      />
+
+      <div className="flex justify-between items-baseline">
+        <h2 className="font-semibold">Playlists</h2>
+        <button
+          onClick={() => {
+            reset()
+            nav('/library')
+          }}
+          className="min-h-11 text-sm font-semibold text-orange-300"
+        >
+          + New playlist
+        </button>
+      </div>
+
+      <ul className="flex flex-col gap-2">
+        {routines.map((r) => (
+          <li key={r.id} className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-900">
+            <div className="flex flex-col gap-1">
+              <span className="font-semibold text-lg">{r.name}</span>
+              <span className="text-sm text-slate-400">{describe(r)}</span>
+              {!r.updated_at.startsWith('2000') && <span className="text-xs text-slate-500">Edited {formatDate(r.updated_at)}</span>}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <button disabled title="Workout player arrives in milestone 4" className="min-h-14 rounded-xl bg-orange-500 text-orange-950 font-bold disabled:opacity-40">
+                Start
+              </button>
+              <button onClick={() => edit(r)} className="min-h-14 rounded-xl bg-slate-800 font-semibold">
+                Edit
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm(`Delete "${r.name}"?`)) void softDelete('routines', r.id)
+                }}
+                className="min-h-14 rounded-xl bg-slate-800 font-semibold text-red-300"
+              >
+                Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-slate-500">Start is switched off until the workout player (milestone 4).</p>
+    </Screen>
+  )
+}

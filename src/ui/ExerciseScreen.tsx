@@ -1,0 +1,55 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useParams } from 'react-router-dom'
+import { db } from '../data/db'
+import { MUSCLE_LABELS } from '../domain/muscles'
+import { BodyMap, exerciseFill, PRIMARY, SECONDARY } from './BodyMap'
+import { Screen } from './common'
+
+export function ExerciseScreen() {
+  const { id = '' } = useParams()
+  const ex = useLiveQuery(() => db.exercises.get(id), [id])
+  const subs = useLiveQuery(async () => (ex ? (await db.exercises.bulkGet(ex.substitutes)).filter(Boolean) : []), [ex]) ?? []
+  if (!ex) return <Screen title="Exercise" back="/library"><p className="text-slate-400">Loading…</p></Screen>
+
+  const primary = ex.primary_muscles.map((m) => MUSCLE_LABELS[m]).join(', ')
+  const secondary = ex.secondary_muscles.map((m) => MUSCLE_LABELS[m]).join(', ')
+
+  return (
+    <Screen title={ex.name} back="/library">
+      <section aria-label="Muscles worked" className="flex flex-col gap-2.5 p-4 rounded-3xl bg-slate-900/60">
+        <BodyMap fill={exerciseFill(ex.primary_muscles, ex.secondary_muscles)} label={`${ex.name}: primary ${primary}${secondary ? `; secondary ${secondary}` : ''}`} />
+        <p className="flex items-center gap-2 text-sm text-slate-300">
+          <span className="w-3 h-3 rounded-sm" style={{ background: PRIMARY }} /> Primary: {primary}
+        </p>
+        {secondary && (
+          <p className="flex items-center gap-2 text-sm text-slate-300">
+            <span className="w-3 h-3 rounded-sm" style={{ background: SECONDARY }} /> Secondary: {secondary}
+          </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-1.5">
+        <h2 className="font-semibold">Form cues</h2>
+        <p className="text-slate-300 leading-relaxed">{ex.form_cues}</p>
+      </section>
+
+      {subs.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <h2 className="font-semibold">Substitutes</h2>
+          <div className="flex flex-wrap gap-2">
+            {subs.map((s) => (
+              <Link key={s!.id} to={`/exercise/${s!.id}`} className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm">
+                {s!.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="p-4 rounded-2xl border border-dashed border-slate-700 text-sm text-slate-400">
+        History, PRs and the progress chart arrive in milestone 5.
+        {!ex.track_1rm && ' Estimated 1RM is not tracked for this exercise.'}
+      </section>
+    </Screen>
+  )
+}
