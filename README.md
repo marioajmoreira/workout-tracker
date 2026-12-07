@@ -15,7 +15,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | 4 | Workout player, Interval + Tabata timers, cues, set logging during rest | ✅ |
 | 4b | Health: sauna and cold plunge timers with guided breathing | ✅ |
 | 5 | History, PRs, estimated 1RM, charts, progression hints | ✅ |
-| 6 | Weekly dashboard, muscle heatmap, PWA polish | planned |
+| 6 | Weekly dashboard, muscle heatmap, PWA polish, setup guide | ✅ |
 
 ## Features by milestone
 
@@ -99,9 +99,15 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
   open one to edit any set's weight, reps and feel, delete a set, add notes or delete the workout.
 - **Keep the screen on**: during sessions only, or whenever the app is open.
 
-### Milestone 6 (planned): dashboard and polish
-- Weekly dashboard: sessions, volume (kg × reps), sets per muscle, body-map heatmap.
-- PWA install polish and a final deployment/setup guide.
+### Milestone 6: dashboard and polish
+- **Stats tab = weekly dashboard** (weeks start Monday; ‹ › to browse past weeks): workouts, volume (kg × reps),
+  sets logged, minutes training.
+- **Sets per muscle**: body-map heatmap (one colour, light to dark: 0, 1–3, 4–6, 7–9, 10+ sets) with a legend,
+  a ranked list and the muscles not trained. A set counts 1 for primary and ½ for secondary muscles; a Tabata round counts ½.
+- **Volume by day** and **last 8 weeks** charts; **sauna and cold plunge** minutes for the week. "All workouts" opens the history.
+- **Install polish**: Settings → Install app button, home-screen shortcuts (Health, This week, History), manifest id/language/categories.
+- **Setup guide**: [docs/SETUP.md](docs/SETUP.md) covers GitHub, Google Cloud, installing on both devices,
+  day-to-day use, troubleshooting, local development and security.
 
 ## Settings
 
@@ -130,6 +136,8 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | Health session | Guided breathing on/off, Voice guide on/off, pattern | On / Off / per type | | This session |
 | Settings → Equipment | Kit per profile (type, weight of one, quantity) | Mario's home kit; gym types | | Synced |
 | Settings | Export backup (JSON) | | action | |
+| Settings | Install the app | | action (shown until installed) | This device |
+| Stats | Week shown | This week | ‹ › past weeks | This screen |
 | Playlist editor | Block and exercise settings (see Milestone 3) | | | Synced (per playlist) |
 
 Synced settings live in the Sheet's **Settings** tab as JSON values under the keys `cues` and `health`.
@@ -182,6 +190,10 @@ and if the device has a good copy it is written back over the broken row.
 - `weight_kg` is the weight of ONE implement; exercises with `implements = 2` count double for volume.
 - Seed data uses fixed ids and an old timestamp so a second device never duplicates it.
 - Dates display as dd/mm/yyyy everywhere.
+
+## Setup guide
+
+Step-by-step GitHub, Google Cloud, device setup and troubleshooting: **[docs/SETUP.md](docs/SETUP.md)**.
 
 ## Develop
 

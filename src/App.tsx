@@ -18,6 +18,7 @@ import { LibraryScreen } from './ui/LibraryScreen'
 import { PlayerScreen } from './ui/PlayerScreen'
 import { PlaylistScreen } from './ui/PlaylistScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
+import { StatsScreen } from './ui/StatsScreen'
 
 function Header() {
   return (
@@ -94,7 +95,7 @@ function Shell() {
         <Route path="/health" element={<HealthScreen />} />
         <Route path="/health/session" element={<HealthSessionScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/stats" element={<HistoryScreen />} />
+        <Route path="/stats" element={<StatsScreen />} />
       </Routes>
       {!playing && <BottomNav />}
     </>

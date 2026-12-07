@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { db } from '../data/db'
 import { formatDateTime } from '../domain/dates'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { canInstall, install, isInstalled, onInstallChange } from '../pwa'
 import { CLIENT_ID } from '../sync/auth'
 import { connectGoogle, disconnectGoogle, syncNow, useSyncState } from '../sync/controller'
 import { DEFAULT_CUES, type CueSettings } from '../player/cues'
@@ -39,6 +40,7 @@ export function SettingsScreen() {
 
   return (
     <Screen title="Settings">
+      <InstallSection />
       <GoogleSection pending={counts?.pending ?? 0} />
       <DeviceName />
 
@@ -224,6 +226,28 @@ function KeepAwakeSetting() {
         ))}
       </div>
       <p className="text-xs text-stone-600">Only while this app is in front. Android ignores it when battery saver is on.</p>
+    </section>
+  )
+}
+
+function InstallSection() {
+  const [, force] = useState(0)
+  useEffect(() => {
+    const off = onInstallChange(() => force((n) => n + 1))
+    return () => void off()
+  }, [])
+  if (isInstalled()) return null
+  return (
+    <section aria-label="Install" className="flex flex-col gap-2 p-4 rounded-2xl bg-white">
+      <h2 className="font-semibold">Install the app</h2>
+      {canInstall() ? (
+        <button onClick={() => void install()} className="min-h-14 rounded-xl bg-coral text-coral-ink font-bold">
+          Install Workout Tracker
+        </button>
+      ) : (
+        <p className="text-sm text-stone-600">In Chrome, open the ⋮ menu and choose Add to Home screen (or Install app).</p>
+      )}
+      <p className="text-xs text-stone-600">Installed, it opens full screen, works offline and keeps your data on this device.</p>
     </section>
   )
 }

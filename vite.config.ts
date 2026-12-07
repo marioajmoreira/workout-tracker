@@ -50,7 +50,15 @@ export default defineConfig({
         background_color: '#f5f5f4',
         display: 'standalone',
         orientation: 'any',
+        id: './',
         start_url: '.',
+        lang: 'en-GB',
+        categories: ['health', 'fitness', 'sports'],
+        shortcuts: [
+          { name: 'Health', short_name: 'Health', url: './#/health', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'This week', short_name: 'Stats', url: './#/stats', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'History', short_name: 'History', url: './#/history', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+        ],
         scope: '.',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
