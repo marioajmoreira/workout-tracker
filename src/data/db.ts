@@ -7,6 +7,8 @@ export interface RowMeta {
   id: string
   /** Hash of the row's synced columns as last pulled/pushed. Used to detect hand edits in the Sheet. */
   hash: string
+  /** The row's updated_at at that moment. Content changing without updated_at changing = a hand edit. */
+  updated_at: string
 }
 
 export interface KV {

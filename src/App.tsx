@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { seedIfEmpty } from './data/repo'
+import { startSyncTriggers } from './sync/controller'
+import { SyncPill } from './ui/SyncPill'
 import { DraftProvider } from './ui/common'
 import { CombineScreen } from './ui/CombineScreen'
 import { EquipmentScreen } from './ui/EquipmentScreen'
@@ -15,10 +17,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-10 flex justify-between items-center px-5 py-3 bg-slate-950/95 backdrop-blur border-b border-slate-900">
       <span className="font-display font-bold">Workout</span>
-      <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-xs font-semibold text-slate-300">
-        <span className="w-2 h-2 rounded-full bg-slate-500" />
-        Local only
-      </span>
+      <SyncPill />
     </header>
   )
 }
@@ -50,7 +49,10 @@ function BottomNav() {
 export default function App() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    seedIfEmpty().finally(() => setReady(true))
+    seedIfEmpty().finally(() => {
+      setReady(true)
+      startSyncTriggers()
+    })
   }, [])
   if (!ready) return null
   return (

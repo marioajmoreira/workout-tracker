@@ -7,8 +7,8 @@ works offline, stores data in IndexedDB and (from milestone 2) syncs to a Google
 
 | Milestone | Scope | State |
 |---|---|---|
-| 1 | Data model, seed data, exercise library with muscle map, playlist builder, equipment editor | ✅ |
-| 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | next |
+| 1 | Data model, seed data, exercise library with muscle map, playlist builder, equipment editor, custom and combined exercises | ✅ |
+| 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | ✅ |
 | 3 | Routine builder (blocks, modes, per-exercise settings) | |
 | 4 | Workout player, Interval + Tabata timers, voice/beep cues | |
 | 5 | Set logging, last time, PRs, history, charts, progression | |
@@ -45,3 +45,33 @@ Every push to `main` runs the tests, builds, and publishes to GitHub Pages
 - `weight_kg` is the weight of ONE implement; exercises with `implements = 2` count double for volume.
 - Seed data uses fixed ids and an old timestamp so a second device never duplicates it.
 - Dates display as dd/mm/yyyy everywhere.
+
+## Google Sheet sync
+
+- The Sheet "Workout Tracker" is created by the first device that connects; other devices find it
+  (Drive search on an app property, limited to files this app created).
+- Tabs: Equipment, Exercises, Routines, Sessions, Sets, Settings. Row 1 is the header; one record per row.
+- Sync order: pull (merge, last-write-wins on `updated_at` per id), then push the outbox.
+  Push re-reads the id column first, so retries never create duplicate rows.
+- Sync runs on app open, when the connection returns, when the app comes back to the foreground,
+  a few seconds after a change, and from **Sync now**. Never while a timer phase is running.
+- The Google token is kept in memory only, so after the app is closed the header shows **Tap to sync**:
+  one tap re-authorises (no password, the Google window closes by itself).
+
+### Editing the Sheet by hand
+
+The app picks up hand edits on the next sync. You do **not** need to touch `updated_at`.
+
+| Tab | Safe to edit |
+|---|---|
+| Equipment | name, weight_kg, quantity, deleted |
+| Exercises | name, primary_muscles, secondary_muscles, form_cues, track_1rm, deleted |
+| Routines | name, deleted (definition_json only if it stays valid JSON) |
+| Sessions | notes, deleted |
+| Sets | actual_reps, weight_kg, rpe, feel, notes, deleted |
+| Settings | value |
+
+Rules: never edit an `id`; to remove something set `deleted` to TRUE (deleting the row makes the app
+put it back); muscles are a comma list such as `glutes, upper back`; weights accept `12.5` or `12,5`;
+dates can be typed as `07/12/2026 18:30`. A row the app cannot read is skipped and listed in Settings,
+and if the device has a good copy it is written back over the broken row.

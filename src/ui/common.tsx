@@ -2,13 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from '../data/db'
-import { setSetting } from '../data/repo'
 import type { Profile, Slot, TimerMethod } from '../domain/types'
 
 export function useProfile(): [Profile, (p: Profile) => void] {
-  const row = useLiveQuery(() => db.settings.get('active_profile'), [])
+  // Device-local on purpose: the phone can be on Gym while the tablet stays on Home.
+  const row = useLiveQuery(() => db.kv.get('active_profile'), [])
   const profile: Profile = row?.value === 'Gym' ? 'Gym' : 'Home'
-  return [profile, (p) => void setSetting('active_profile', p)]
+  return [profile, (p) => void db.kv.put({ key: 'active_profile', value: p })]
 }
 
 // ---------- Playlist draft shared by Library and the playlist editor ----------
