@@ -48,7 +48,12 @@ export function HomeScreen() {
       />
 
       <div className="flex justify-between items-baseline">
-        <h2 className="font-semibold">Playlists</h2>
+        <span className="flex items-baseline gap-4">
+          <h2 className="font-semibold">Playlists</h2>
+          <button onClick={() => nav('/history')} className="min-h-11 text-sm font-semibold text-coral-deep">
+            History
+          </button>
+        </span>
         <button
           onClick={() => {
             reset()

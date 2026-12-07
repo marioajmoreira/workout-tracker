@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { CLIENT_ID } from '../sync/auth'
 import { connectGoogle, disconnectGoogle, syncNow, useSyncState } from '../sync/controller'
 import { DEFAULT_CUES, type CueSettings } from '../player/cues'
-import { beep, say, unlockAudio, vibrate } from '../player/output'
+import { beep, keepAwake, say, unlockAudio, vibrate } from '../player/output'
 import { saveCueSettings } from '../player/session'
 import { Screen, Stepper } from './common'
 
@@ -52,6 +52,7 @@ export function SettingsScreen() {
       </div>
 
       <CueSettingsSection />
+      <KeepAwakeSetting />
 
       {counts && (
         <p className="text-xs text-stone-600">
@@ -195,6 +196,34 @@ function CueSettingsSection() {
       >
         Test sound
       </button>
+    </section>
+  )
+}
+
+function KeepAwakeSetting() {
+  const always = useLiveQuery(() => db.kv.get('keepAwakeAlways'), [])?.value === true
+  return (
+    <section aria-label="Screen" className="flex flex-col gap-2 p-4 rounded-2xl bg-white">
+      <h2 className="font-semibold">Keep the screen on</h2>
+      <div role="group" aria-label="Keep the screen on" className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-stone-100">
+        {[
+          { v: false, label: 'During sessions' },
+          { v: true, label: 'Whenever open' },
+        ].map((o) => (
+          <button
+            key={String(o.v)}
+            aria-pressed={always === o.v}
+            onClick={() => {
+              void db.kv.put({ key: 'keepAwakeAlways', value: o.v })
+              keepAwake(o.v, 'app')
+            }}
+            className={`min-h-12 rounded-xl font-semibold ${always === o.v ? 'bg-coral text-coral-ink' : 'text-stone-700'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-stone-600">Only while this app is in front. Android ignores it when battery saver is on.</p>
     </section>
   )
 }

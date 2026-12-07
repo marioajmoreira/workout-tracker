@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { seedIfEmpty } from './data/repo'
 import { startSyncTriggers } from './sync/controller'
+import { db } from './data/db'
+import { keepAwake } from './player/output'
 import { SyncPill } from './ui/SyncPill'
 import { DraftProvider } from './ui/common'
 import { CombineScreen } from './ui/CombineScreen'
@@ -10,6 +12,7 @@ import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
 import { HealthScreen } from './ui/HealthScreen'
 import { HealthSessionScreen } from './ui/HealthSessionScreen'
+import { HistoryScreen, SessionDetailScreen } from './ui/HistoryScreen'
 import { HomeScreen } from './ui/HomeScreen'
 import { LibraryScreen } from './ui/LibraryScreen'
 import { PlayerScreen } from './ui/PlayerScreen'
@@ -56,6 +59,7 @@ export default function App() {
     seedIfEmpty().finally(() => {
       setReady(true)
       startSyncTriggers()
+      void db.kv.get('keepAwakeAlways').then((r) => r?.value === true && keepAwake(true, 'app'))
     })
   }, [])
   if (!ready) return null
@@ -85,10 +89,12 @@ function Shell() {
         <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
         <Route path="/exercise/:id" element={<ExerciseScreen />} />
         <Route path="/equipment" element={<EquipmentScreen />} />
+        <Route path="/history" element={<HistoryScreen />} />
+        <Route path="/history/:id" element={<SessionDetailScreen />} />
         <Route path="/health" element={<HealthScreen />} />
         <Route path="/health/session" element={<HealthSessionScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/stats" element={<div className="p-5 text-stone-600">The weekly dashboard arrives in milestone 6.</div>} />
+        <Route path="/stats" element={<HistoryScreen />} />
       </Routes>
       {!playing && <BottomNav />}
     </>

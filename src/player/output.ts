@@ -88,10 +88,12 @@ export function play(c: Cue) {
 
 // ---------- Screen wake lock ----------
 let lock: WakeLockSentinel | null = null
-let wanted = false
+// Two independent reasons to keep the screen on: a running session, and the "whenever the app is open" setting.
+const reasons = { session: false, app: false }
+const wantedNow = () => reasons.session || reasons.app
 
 async function acquire() {
-  if (!wanted || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return
+  if (!wantedNow() || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return
   try {
     lock = await navigator.wakeLock.request('screen')
     lock.addEventListener('release', () => (lock = null))
@@ -102,10 +104,10 @@ async function acquire() {
 
 const onVisible = () => void acquire()
 
-/** Keep the screen on while a session runs; re-acquired whenever the app comes back to the front. */
-export function keepAwake(on: boolean) {
-  wanted = on
-  if (on) {
+/** Keep the screen on while a session runs (or always, if the setting is on); re-acquired when the app comes back to the front. */
+export function keepAwake(on: boolean, reason: keyof typeof reasons = 'session') {
+  reasons[reason] = on
+  if (wantedNow()) {
     void acquire()
     document.addEventListener('visibilitychange', onVisible)
   } else {

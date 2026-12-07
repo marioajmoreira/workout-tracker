@@ -4,6 +4,7 @@ import { db } from '../data/db'
 import { MUSCLE_LABELS } from '../domain/muscles'
 import { BodyMap, exerciseFill, PRIMARY, SECONDARY } from './BodyMap'
 import { Screen } from './common'
+import { Performance } from './Performance'
 
 export function ExerciseScreen() {
   const { id = '' } = useParams()
@@ -27,6 +28,8 @@ export function ExerciseScreen() {
           </p>
         )}
       </section>
+
+      <Performance ex={ex} />
 
       <section className="flex flex-col gap-1.5">
         <h2 className="font-semibold">Form cues</h2>
@@ -60,10 +63,6 @@ export function ExerciseScreen() {
         </Link>
       </div>
 
-      <section className="p-4 rounded-2xl border border-dashed border-stone-300 text-sm text-stone-600">
-        History, PRs and the progress chart arrive in milestone 5.
-        {!ex.track_1rm && ' Estimated 1RM is not tracked for this exercise.'}
-      </section>
     </Screen>
   )
 }

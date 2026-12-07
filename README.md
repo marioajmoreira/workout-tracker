@@ -14,7 +14,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | 3 | Routine builder (blocks, modes, timer method per block) | ✅ |
 | 4 | Workout player, Interval + Tabata timers, cues, set logging during rest | ✅ |
 | 4b | Health: sauna and cold plunge timers with guided breathing | ✅ |
-| 5 | History, PRs, estimated 1RM, charts, progression hints | planned |
+| 5 | History, PRs, estimated 1RM, charts, progression hints | ✅ |
 | 6 | Weekly dashboard, muscle heatmap, PWA polish | planned |
 
 ## Features by milestone
@@ -85,9 +85,19 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 - **This week** totals (minutes and sessions, week starts Monday), recent sessions with delete, short safety notes.
 - Sessions sync to a new **Health** tab in the Sheet (added automatically to existing Sheets).
 
-### Milestone 5 (planned): performance
-- Per exercise: history table, PRs (heaviest weight, most reps at a weight, best Epley 1RM, best session volume), chart over time.
-- Double-progression hint using the rep range and Easy/OK/Hard (suggest the next owned bell, or more reps when the jump is too big).
+### Milestone 5: performance
+- **Per exercise** (on its page): records for heaviest weight, most reps at that weight (and at every weight),
+  best estimated 1RM (Epley, only from sets of 1–12 reps; off for ballistic, mobility and combined moves) and best session volume.
+- **Chart over time**: top weight and estimated 1RM per session (one kg axis), or volume per session; tooltips on tap.
+- **History table**: every session with each set (kg × reps, hard/easy marked) and its volume; tap a date to open the workout.
+- **Progression hint** ("Next time"), double progression from the last session:
+  top of the range on every set and nothing Hard → next owned bell (or +2.5 kg at the gym);
+  any set Hard → stay; all Easy → push reps faster; below the range on most sets → drop a bell or hold;
+  a jump of more than a third and over 4 kg (e.g. 12 → 18 kg) → build reps or a set first, or try the heavier bell on set one.
+- **In the player**: the hint shows on the log sheet and its weight is prefilled and announced (a slot's target weight still wins).
+- **Workout history** (Home → History, and the Stats tab until Milestone 6): every workout with sets and volume;
+  open one to edit any set's weight, reps and feel, delete a set, add notes or delete the workout.
+- **Keep the screen on**: during sessions only, or whenever the app is open.
 
 ### Milestone 6 (planned): dashboard and polish
 - Weekly dashboard: sessions, volume (kg × reps), sets per muscle, body-map heatmap.
@@ -101,6 +111,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | Settings → Google Drive | Connect / Disconnect | Not connected | | This device |
 | Settings → Google Drive | Sync now / Reconnect & sync | | action | This device |
 | Settings → Google Drive | Open the Sheet | | action | |
+| Settings | Keep the screen on | During sessions | During sessions, Whenever open | This device |
 | Settings | Device name (recorded on every set) | Phone / Tablet (detected) | free text | This device |
 | Settings → Workout cues | Voice cues | On | on/off | Synced |
 | Settings → Workout cues | Beeps | On | on/off | Synced |

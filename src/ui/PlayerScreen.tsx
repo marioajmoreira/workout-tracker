@@ -15,6 +15,8 @@ import { syncNow } from '../sync/controller'
 import { syncGate } from '../sync/engine'
 import { useProfile } from './common'
 import { defaultDeviceName } from './SettingsScreen'
+import { exerciseSets, hintFor } from './Performance'
+import type { Hint } from '../domain/performance'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const fmt = (sec: number) =>
@@ -27,6 +29,8 @@ interface Loaded {
   last: Map<string, LastTime>
   cues: CueSettings
   device: string
+  /** Progression suggestion per exercise, from sessions before this one. */
+  hints: Map<string, Hint>
 }
 
 export function PlayerScreen() {
@@ -49,7 +53,15 @@ export function PlayerScreen() {
       if (!routine) return nav('/', { replace: true })
       const ex = await db.exercises.toArray()
       const ids = routine.definition.blocks.flatMap((b) => b.slots.map((s) => s.exerciseId))
+      const equipment = await db.equipment.toArray()
+      const byId = new Map(ex.map((e) => [e.id, e]))
+      const hints = new Map<string, Hint>()
+      for (const id of new Set(ids)) {
+        const e = byId.get(id)
+        if (e) hints.set(id, hintFor(await exerciseSets(id), equipment, profile, e))
+      }
       setData({
+        hints,
         routine,
         exercises: new Map(ex.map((e) => [e.id, e])),
         equipment: await db.equipment.toArray(),
@@ -63,7 +75,7 @@ export function PlayerScreen() {
         lastIndex.current = saved.engine.index // don't replay the start cue of the current phase
       }
     })()
-  }, [routineId, nav])
+  }, [routineId, nav]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const def = active?.definition ?? data?.routine.definition
   const phases = useMemo(() => (def ? compileTimeline(def) : []), [def])
@@ -88,7 +100,7 @@ export function PlayerScreen() {
   const ctx: CueContext | null = data
     ? {
         name: (id) => data.exercises.get(id)?.name ?? 'next exercise',
-        weight: (id) => phases.find((p) => p.exerciseId === id && p.targetWeightKg)?.targetWeightKg ?? data.last.get(id)?.weight ?? null,
+        weight: (id) => phases.find((p) => p.exerciseId === id && p.targetWeightKg)?.targetWeightKg ?? data.hints.get(id)?.weight ?? data.last.get(id)?.weight ?? null,
       }
     : null
 
@@ -248,7 +260,7 @@ export function PlayerScreen() {
   const look = p.kind === 'WORK' ? 'bg-coral text-coral-ink' : p.kind === 'REST' ? 'bg-stone-950 text-white' : 'bg-stone-200 text-stone-950'
   const subtle = p.kind === 'PREP' ? 'bg-black/[0.06]' : p.kind === 'REST' ? 'bg-white/10' : 'bg-black/10'
   const label = p.kind === 'WORK' ? 'WORK' : p.kind === 'REST' ? (p.restReason === 'block' ? 'NEXT BLOCK' : 'REST') : 'GET READY'
-  const weightOf = (id: string, ph: Phase) => ph.targetWeightKg ?? data.last.get(id)?.weight ?? null
+  const weightOf = (id: string, ph: Phase) => ph.targetWeightKg ?? data.hints.get(id)?.weight ?? data.last.get(id)?.weight ?? null
   const target = [weightOf(p.exerciseId, p) ? `${weightOf(p.exerciseId, p)} kg` : null, p.mode === 'REPS' && p.repMin ? `${p.repMin}–${p.repMax} reps` : p.mode === 'REPS_IN_TIME' && p.repMax ? `${p.repMax} reps` : null]
     .filter(Boolean)
     .join(' · ')
@@ -340,6 +352,7 @@ export function PlayerScreen() {
           phase={phases[logPhase.index]}
           exercise={data.exercises.get(phases[logPhase.index].exerciseId)}
           last={data.last.get(phases[logPhase.index].exerciseId)}
+          hint={data.hints.get(phases[logPhase.index].exerciseId)}
           weights={ownedFor(data, profile, phases[logPhase.index].exerciseId)}
           restLeft={p.kind === 'REST' ? shown : null}
           onSave={async (v) => {
@@ -457,13 +470,15 @@ function LogSetSheet(props: {
   phase: Phase
   exercise?: Exercise
   last?: LastTime
+  hint?: Hint
   weights: number[] | null
   restLeft: number | null
   onSave: (v: { weightKg: number | null; reps: number | null; feel: Feel | null; rpe: number | null }) => Promise<void>
   onSkip: () => void
 }) {
   const { phase: p, last } = props
-  const startWeight = props.weights === null ? null : (p.targetWeightKg ?? last?.weight ?? props.weights[0] ?? null)
+  const suggested = props.hint && props.hint.kind !== 'none' ? props.hint.weight : null
+  const startWeight = props.weights === null ? null : (p.targetWeightKg ?? suggested ?? last?.weight ?? props.weights[0] ?? null)
   const startReps = last?.reps ?? (p.mode === 'TIME' ? 0 : (p.repMax ?? 10))
   const [weight, setWeight] = useState<number | null>(startWeight)
   const [reps, setReps] = useState(startReps)
@@ -485,6 +500,7 @@ function LogSetSheet(props: {
         {props.restLeft !== null && <span className="px-3 py-1.5 rounded-full bg-stone-950 text-white font-bold tabular-nums">Rest {props.restLeft}s</span>}
       </div>
 
+      {props.hint && props.hint.kind !== 'none' && <p className="p-3 rounded-xl bg-coral-soft text-sm leading-snug">{props.hint.message}</p>}
       {props.weights !== null && (
         <section className="flex flex-col gap-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-stone-600">Weight{props.weights.length ? ' · your kit' : ''}</span>
