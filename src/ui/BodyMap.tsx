@@ -48,7 +48,7 @@ const BACK: Shape[] = [
 
 export const NEUTRAL = '#1e2632'
 
-function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: string) {
+function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: string, onPick?: (m: Muscle) => void) {
   return shapes.map((s, i) => {
     const common = {
       key: `${prefix}${i}`,
@@ -56,6 +56,7 @@ function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: 
       stroke: '#0b0f14',
       strokeWidth: 1.5,
       'data-muscle': s.m,
+      ...(onPick ? { onClick: () => onPick(s.m), style: { cursor: 'pointer' } } : {}),
       children: <title>{MUSCLE_LABELS[s.m]}</title>,
     }
     if (s.k === 'ell') return <ellipse {...common} cx={s.cx + dx} cy={s.cy} rx={s.rx} ry={s.ry} />
@@ -64,13 +65,13 @@ function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: 
   })
 }
 
-export function BodyMap({ fill, label }: { fill: (m: Muscle) => string; label: string }) {
+export function BodyMap({ fill, label, onPick }: { fill: (m: Muscle) => string; label: string; onPick?: (m: Muscle) => void }) {
   return (
     <svg viewBox="0 0 310 300" className="block w-full max-w-sm mx-auto" role="img" aria-label={label}>
       <circle cx={75} cy={24} r={14} fill="#2b3442" />
       <circle cx={235} cy={24} r={14} fill="#2b3442" />
-      {draw(FRONT, 0, fill, 'f')}
-      {draw(BACK, 160, fill, 'b')}
+      {draw(FRONT, 0, fill, 'f', onPick)}
+      {draw(BACK, 160, fill, 'b', onPick)}
       <text x={75} y={296} textAnchor="middle" fill="#94a3b8" fontSize={12}>Front</text>
       <text x={235} y={296} textAnchor="middle" fill="#94a3b8" fontSize={12}>Back</text>
     </svg>

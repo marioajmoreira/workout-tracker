@@ -46,6 +46,15 @@ export function ExerciseScreen() {
         </section>
       )}
 
+      <div className="grid grid-cols-2 gap-2">
+        <Link to={`/exercise/${ex.id}/edit`} className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
+          Edit
+        </Link>
+        <Link to={`/exercise/new?from=${ex.id}`} className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
+          Make a variation
+        </Link>
+      </div>
+
       <section className="p-4 rounded-2xl border border-dashed border-slate-700 text-sm text-slate-400">
         History, PRs and the progress chart arrive in milestone 5.
         {!ex.track_1rm && ' Estimated 1RM is not tracked for this exercise.'}

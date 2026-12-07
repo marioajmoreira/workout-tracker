@@ -3,6 +3,7 @@ import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { seedIfEmpty } from './data/repo'
 import { DraftProvider } from './ui/common'
 import { EquipmentScreen } from './ui/EquipmentScreen'
+import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
 import { HomeScreen } from './ui/HomeScreen'
 import { LibraryScreen } from './ui/LibraryScreen'
@@ -59,6 +60,8 @@ export default function App() {
           <Route path="/" element={<HomeScreen />} />
           <Route path="/library" element={<LibraryScreen />} />
           <Route path="/playlist" element={<PlaylistScreen />} />
+          <Route path="/exercise/new" element={<ExerciseEditScreen />} />
+          <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
           <Route path="/exercise/:id" element={<ExerciseScreen />} />
           <Route path="/equipment" element={<EquipmentScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />

@@ -156,3 +156,47 @@ describe('local store', () => {
     expect(await d.outbox.where('[table+id]').equals(['routines', id]).count()).toBe(1)
   })
 })
+
+describe('custom exercises', async () => {
+  const { blankForm, cycleMuscle, formFromExercise, formToRecord, validate } = await import('../domain/exerciseForm')
+  const halo = SEED_EXERCISES.find((e) => e.name === 'Kettlebell halo')!
+
+  it('tapping a muscle cycles primary → secondary → cleared', () => {
+    let f = blankForm()
+    f = cycleMuscle(f, 'obliques')
+    expect(f.primary).toEqual(['obliques'])
+    f = cycleMuscle(f, 'obliques')
+    expect(f).toMatchObject({ primary: [], secondary: ['obliques'] })
+    f = cycleMuscle(f, 'obliques')
+    expect(f).toMatchObject({ primary: [], secondary: [] })
+  })
+
+  it('a variation copies the original and lists it as a substitute', () => {
+    const f = formFromExercise(halo, true)
+    expect(f.name).toBe('Kettlebell halo (variation)')
+    expect(f.primary).toEqual(halo.primary_muscles)
+    expect(f.substitutes[0]).toBe(halo.id)
+    expect(f.track_1rm).toBe(false)
+  })
+
+  it('requires a unique name and at least one primary muscle', () => {
+    expect(validate(blankForm(), SEED_EXERCISES)).toHaveLength(2)
+    const dup = { ...formFromExercise(halo, true), name: 'kettlebell HALO' }
+    expect(validate(dup, SEED_EXERCISES)).toContain('An exercise with this name already exists.')
+    const ok = { ...formFromExercise(halo, true), name: 'Kettlebell halo with twist', primary: [...halo.primary_muscles, 'obliques' as const] }
+    expect(validate(ok, SEED_EXERCISES)).toEqual([])
+    // Editing an exercise may keep its own name.
+    expect(validate(formFromExercise(halo), SEED_EXERCISES, halo.id)).toEqual([])
+  })
+
+  it('saves a custom exercise that then shows in the home library', async () => {
+    const d = new WorkoutDB(`test-${Math.random()}`)
+    await seedIfEmpty(d)
+    const f = { ...formFromExercise(halo, true), name: 'Kettlebell halo with twist', primary: [...halo.primary_muscles, 'obliques' as const] }
+    const rec = await save<Exercise>('exercises', formToRecord(f, 'custom-1') as Exercise, d)
+    const lib = filterExercises(await d.exercises.toArray(), { equipment: SEED_EQUIPMENT, profile: 'Home', query: 'twist' })
+    expect(lib.map((e) => e.id)).toEqual([rec.id])
+    expect(rec.substitutes).toEqual([halo.id])
+    expect(await d.outbox.count()).toBe(1)
+  })
+})

@@ -42,7 +42,14 @@ export function LibraryScreen() {
     })
 
   return (
-    <Screen title={`Exercises · ${profile}`}>
+    <Screen
+      title={`Exercises · ${profile}`}
+      right={
+        <Link to="/exercise/new" className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm font-semibold text-orange-300">
+          + New
+        </Link>
+      }
+    >
       <label className="flex flex-col gap-1 text-xs text-slate-400">
         Search by name or muscle
         <input
