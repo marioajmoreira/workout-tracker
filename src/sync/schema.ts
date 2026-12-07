@@ -65,6 +65,15 @@ export const SPECS: TableSpec[] = [
     ],
   },
   {
+    table: 'health',
+    tab: 'Health',
+    key: 'id',
+    columns: [
+      c('id', 'text'), c('type', 'text'), c('started_at', 'date'), c('ended_at', 'date?'), c('duration_s', 'int'), c('target_s', 'num?'),
+      c('temperature_c', 'num?'), c('breathing_pattern', 'text'), c('feel', 'text'), c('notes', 'text'), c('device', 'text'), ...SYNC,
+    ],
+  },
+  {
     table: 'settings',
     tab: 'Settings',
     key: 'key',
@@ -216,5 +225,6 @@ export const SAFE_TO_EDIT: Record<string, string[]> = {
   Routines: ['name', 'deleted (definition_json only if you keep it valid JSON)'],
   Sessions: ['notes', 'deleted'],
   Sets: ['actual_reps', 'weight_kg', 'rpe', 'feel', 'notes', 'deleted'],
+  Health: ['duration_s', 'temperature_c', 'feel', 'notes', 'deleted'],
   Settings: ['value'],
 }

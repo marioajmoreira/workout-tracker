@@ -152,7 +152,23 @@ export interface SettingRow {
   updated_at: string
 }
 
-export type TableName = 'equipment' | 'exercises' | 'routines' | 'sessions' | 'sets' | 'settings'
+export type HealthType = 'SAUNA' | 'COLD_PLUNGE'
+
+export interface HealthSession extends SyncFields {
+  type: HealthType
+  started_at: string
+  ended_at: string | null
+  /** Time actually spent in, excluding pauses. */
+  duration_s: number
+  target_s: number | null
+  temperature_c: number | null
+  breathing_pattern: string
+  feel: Feel | null
+  notes: string
+  device: string
+}
+
+export type TableName = 'equipment' | 'exercises' | 'routines' | 'sessions' | 'sets' | 'settings' | 'health'
 
 export interface OutboxEntry {
   seq?: number

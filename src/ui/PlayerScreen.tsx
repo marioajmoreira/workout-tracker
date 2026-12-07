@@ -392,7 +392,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   )
 }
 
-function Sheet({ children }: { children: React.ReactNode }) {
+export function Sheet({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/50">
       <div role="dialog" aria-modal="true" className="max-h-[92dvh] overflow-y-auto flex flex-col gap-4 p-5 pb-8 rounded-t-3xl bg-neutral-950 text-neutral-100 max-w-2xl w-full mx-auto">
@@ -441,7 +441,7 @@ const FEELS: { v: Feel; label: string; on: string }[] = [
   { v: 'HARD', label: 'Hard', on: 'bg-red-600 text-white' },
 ]
 
-function FeelPicker({ value, onChange }: { value: Feel | null; onChange: (f: Feel) => void }) {
+export function FeelPicker({ value, onChange }: { value: Feel | null; onChange: (f: Feel) => void }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {FEELS.map((f) => (

@@ -8,6 +8,8 @@ import { CombineScreen } from './ui/CombineScreen'
 import { EquipmentScreen } from './ui/EquipmentScreen'
 import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
+import { HealthScreen } from './ui/HealthScreen'
+import { HealthSessionScreen } from './ui/HealthSessionScreen'
 import { HomeScreen } from './ui/HomeScreen'
 import { LibraryScreen } from './ui/LibraryScreen'
 import { PlayerScreen } from './ui/PlayerScreen'
@@ -26,13 +28,14 @@ function Header() {
 const tabs = [
   { to: '/', label: 'Workout', end: true },
   { to: '/library', label: 'Library' },
+  { to: '/health', label: 'Health' },
   { to: '/stats', label: 'Stats' },
   { to: '/settings', label: 'Settings' },
 ]
 
 function BottomNav() {
   return (
-    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-10 grid grid-cols-4 border-t border-neutral-800 bg-neutral-950 pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-10 grid grid-cols-5 border-t border-neutral-800 bg-neutral-950 pb-[env(safe-area-inset-bottom)]">
       {tabs.map((t) => (
         <NavLink
           key={t.to}
@@ -67,7 +70,8 @@ export default function App() {
 
 function Shell() {
   // The workout player is full screen: no header, no bottom navigation.
-  const playing = useLocation().pathname.startsWith('/play/')
+  const path = useLocation().pathname
+  const playing = path.startsWith('/play/') || path === '/health/session'
   return (
     <>
       {!playing && <Header />}
@@ -81,6 +85,8 @@ function Shell() {
         <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
         <Route path="/exercise/:id" element={<ExerciseScreen />} />
         <Route path="/equipment" element={<EquipmentScreen />} />
+        <Route path="/health" element={<HealthScreen />} />
+        <Route path="/health/session" element={<HealthSessionScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/stats" element={<div className="p-5 text-neutral-400">The weekly dashboard arrives in milestone 6.</div>} />
       </Routes>

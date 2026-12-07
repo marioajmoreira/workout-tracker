@@ -35,6 +35,17 @@ export class FakeSheets {
         self.spreadsheets.set(id, new Map(SPECS.map((s) => [s.tab, [s.columns.map((c) => c.name)]])))
         return id
       },
+      async ensureTabs(id: string) {
+        api.guard('ensureTabs')
+        const book = self.spreadsheets.get(id)!
+        const added: string[] = []
+        for (const spec of SPECS)
+          if (!book.has(spec.tab)) {
+            book.set(spec.tab, [spec.columns.map((c) => c.name)])
+            added.push(spec.tab)
+          }
+        return added
+      },
       async getValues(id: string, ranges: string[]) {
         api.guard('get')
         return ranges.map((r) => readRange(self.spreadsheets.get(id)!, r))

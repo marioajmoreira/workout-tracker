@@ -1,4 +1,4 @@
-import { colLetter, SPECS, type Row } from './schema'
+import { colLetter, SPECS, type Row, type TableSpec } from './schema'
 
 export interface ValueRange {
   range: string
@@ -14,6 +14,8 @@ export interface SheetsApi {
   getValues(spreadsheetId: string, ranges: string[]): Promise<Row[][]>
   updateValues(spreadsheetId: string, data: ValueRange[]): Promise<void>
   appendValues(spreadsheetId: string, tab: string, rows: Row[]): Promise<void>
+  /** Adds any tabs a newer app version needs (with header row and formats). Returns the tabs added. */
+  ensureTabs(spreadsheetId: string): Promise<string[]>
 }
 
 export class AuthError extends Error {}
@@ -51,6 +53,29 @@ export async function fetchWithBackoff(url: string, init: RequestInit, opts: { t
   throw lastErr
 }
 
+function dateFormatRequests(spec: TableSpec, sheetId: number) {
+  return spec.columns
+    .map((col, ci) => ({ col, ci }))
+    .filter(({ col }) => col.kind === 'date' || col.kind === 'date?')
+    .map(({ ci }) => ({
+      repeatCell: {
+        range: { sheetId, startRowIndex: 1, startColumnIndex: ci, endColumnIndex: ci + 1 },
+        cell: { userEnteredFormat: { numberFormat: { type: 'DATE_TIME', pattern: 'dd/mm/yyyy hh:mm' } } },
+        fields: 'userEnteredFormat.numberFormat',
+      },
+    }))
+}
+
+function headerRequest(spec: TableSpec, sheetId: number) {
+  return {
+    updateCells: {
+      start: { sheetId, rowIndex: 0, columnIndex: 0 },
+      rows: [{ values: spec.columns.map((col) => ({ userEnteredValue: { stringValue: col.name }, userEnteredFormat: { textFormat: { bold: true } } })) }],
+      fields: 'userEnteredValue,userEnteredFormat.textFormat.bold',
+    },
+  }
+}
+
 export function googleSheetsApi(getToken: () => Promise<string>): SheetsApi {
   const call = async (url: string, method = 'GET', body?: unknown) => {
     const token = await getToken()
@@ -85,21 +110,26 @@ export function googleSheetsApi(getToken: () => Promise<string>): SheetsApi {
       })
       const id: string = created.spreadsheetId
       // Date columns display as dd/mm/yyyy hh:mm while staying real dates for sorting and pivots.
-      const requests = SPECS.flatMap((spec, i) =>
-        spec.columns
-          .map((col, ci) => ({ col, ci }))
-          .filter(({ col }) => col.kind === 'date' || col.kind === 'date?')
-          .map(({ ci }) => ({
-            repeatCell: {
-              range: { sheetId: i + 1, startRowIndex: 1, startColumnIndex: ci, endColumnIndex: ci + 1 },
-              cell: { userEnteredFormat: { numberFormat: { type: 'DATE_TIME', pattern: 'dd/mm/yyyy hh:mm' } } },
-              fields: 'userEnteredFormat.numberFormat',
-            },
-          })),
-      )
+      const requests = SPECS.flatMap((spec, i) => dateFormatRequests(spec, i + 1))
       if (requests.length) await call(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests })
       await call(`${DRIVE}/${id}?fields=id`, 'PATCH', { appProperties: { [APP_PROPERTY.key]: APP_PROPERTY.value } })
       return id
+    },
+
+    async ensureTabs(id) {
+      const meta = await call(`${SHEETS}/${id}?fields=sheets.properties(sheetId,title)`)
+      const have = new Set<string>((meta.sheets ?? []).map((x: { properties: { title: string } }) => x.properties.title))
+      const missing = SPECS.map((spec, i) => ({ spec, sheetId: 100 + i })).filter(({ spec }) => !have.has(spec.tab))
+      if (!missing.length) return []
+      await call(`${SHEETS}/${id}:batchUpdate`, 'POST', {
+        requests: [
+          ...missing.map(({ spec, sheetId }) => ({
+            addSheet: { properties: { sheetId, title: spec.tab, gridProperties: { frozenRowCount: 1, columnCount: spec.columns.length } } },
+          })),
+          ...missing.flatMap(({ spec, sheetId }) => [headerRequest(spec, sheetId), ...dateFormatRequests(spec, sheetId)]),
+        ],
+      })
+      return missing.map(({ spec }) => spec.tab)
     },
 
     async getValues(id, ranges) {

@@ -13,6 +13,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 | 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | ✅ |
 | 3 | Routine builder (blocks, modes, timer method per block) | ✅ |
 | 4 | Workout player, Interval + Tabata timers, cues, set logging during rest | ✅ |
+| 4b | Health: sauna and cold plunge timers with guided breathing | ✅ |
 | 5 | History, PRs, estimated 1RM, charts, progression hints | planned |
 | 6 | Weekly dashboard, muscle heatmap, PWA polish | planned |
 
@@ -72,6 +73,17 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 - Every set records planned vs actual reps, weight, duration, feel, RPE, round, set number, device.
 - **Summary** at the end (sets, volume, minutes); a workout in progress survives the app being closed (**Resume** on Home).
 
+### Milestone 4b: Health (sauna and cold plunge)
+- **Health** tab with **Sauna** and **Cold plunge**: target time, optional temperature (°C), breathing pattern; remembered per type.
+- **Session screen** (dark red for sauna, white for cold): large count-up timer, time to go / over target, progress bar,
+  pause/resume, finish with temperature, Easy/OK/Hard and notes; screen kept on; resumes if the app is closed.
+- **Time cues**: sauna every 5 minutes, 1-minute warning, target reached; cold plunge every 30 seconds, 15-second warning, target reached.
+- **Guided breathing**: an expanding/shrinking circle with the step and seconds left, soft tick (or spoken "Breathe in / Hold / Breathe out"
+  with **Voice guide**) and a light vibration on each step. Patterns: Box 4-4-4-4 (sauna default), Long exhale 4-8 (cold default),
+  Physiological sigh, Coherent 5.5-5.5, 4-7-8. Switch pattern mid-session; breathing never talks over a time announcement.
+- **This week** totals (minutes and sessions, week starts Monday), recent sessions with delete, short safety notes.
+- Sessions sync to a new **Health** tab in the Sheet (added automatically to existing Sheets).
+
 ### Milestone 5 (planned): performance
 - Per exercise: history table, PRs (heaviest weight, most reps at a weight, best Epley 1RM, best session volume), chart over time.
 - Double-progression hint using the rep range and Easy/OK/Hard (suggest the next owned bell, or more reps when the jump is too big).
@@ -96,11 +108,19 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 | Settings → Workout cues | Every 5 seconds from | 30 s | 10–60 s, step 5 | Synced |
 | Settings → Workout cues | Every second below | 10 s | 4–15 s | Synced |
 | Settings → Workout cues | Test sound | | action | |
+| Health | Sauna: target time | 15 min | 1–60 min | Synced |
+| Health | Sauna: temperature | empty | any °C | Synced |
+| Health | Sauna: breathing pattern | Box 4-4-4-4 | 5 patterns | Synced |
+| Health | Cold plunge: target time | 3 min | 0.5–15 min, step 0.5 | Synced |
+| Health | Cold plunge: temperature | empty | any °C | Synced |
+| Health | Cold plunge: breathing pattern | Long exhale 4-8 | 5 patterns | Synced |
+| Health session | Guided breathing on/off, Voice guide on/off, pattern | On / Off / per type | | This session |
 | Settings → Equipment | Kit per profile (type, weight of one, quantity) | Mario's home kit; gym types | | Synced |
 | Settings | Export backup (JSON) | | action | |
 | Playlist editor | Block and exercise settings (see Milestone 3) | | | Synced (per playlist) |
 
-Synced settings live in the Sheet's **Settings** tab (cue settings as one JSON value under the key `cues`).
+Synced settings live in the Sheet's **Settings** tab as JSON values under the keys `cues` and `health`.
+Health sessions use the workout cue settings for voice, beeps and vibration.
 
 **Fixed for now** (not yet in Settings): get-ready countdown 5 s; rest between blocks 60 s; duration estimate assumes 3 s per rep;
 new Interval block 3 rounds / 30 s between exercises / 90 s between rounds / 40 s work; new Tabata block 20 s / 10 s × 8, 60 s between Tabatas.
@@ -120,7 +140,7 @@ new Interval block 3 rounds / 30 s between exercises / 90 s between rounds / 40 
 
 ## Google Sheet
 
-- Tabs: Equipment, Exercises, Routines, Sessions, Sets, Settings. Row 1 is the header; one record per row.
+- Tabs: Equipment, Exercises, Routines, Sessions, Sets, Health, Settings. Row 1 is the header; one record per row.
 - The Google token is kept in memory only, so after the app is closed the header shows **Tap to sync**:
   one tap re-authorises (no password, the Google window closes by itself).
 
@@ -135,6 +155,7 @@ The app picks up hand edits on the next sync. You do **not** need to touch `upda
 | Routines | name, deleted (definition_json only if it stays valid JSON) |
 | Sessions | notes, deleted |
 | Sets | actual_reps, weight_kg, rpe, feel, notes, deleted |
+| Health | duration_s, temperature_c, feel, notes, deleted |
 | Settings | value |
 
 Rules: never edit an `id`; to remove something set `deleted` to TRUE (deleting the row makes the app
