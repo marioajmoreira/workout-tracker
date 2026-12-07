@@ -3,16 +3,18 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '../data/db'
 import { softDelete } from '../data/repo'
 import { formatDate } from '../domain/dates'
+import { formatDuration, routineSeconds } from '../domain/routine'
 import type { Routine } from '../domain/types'
 import { Screen, Segmented, useDraft, useProfile } from './common'
 
 function describe(r: Routine) {
-  const b = r.definition.blocks[0]
-  if (!b) return 'Empty'
-  const n = r.definition.blocks.reduce((k, x) => k + x.slots.length, 0)
-  return b.method === 'TABATA'
-    ? `Tabata · ${b.tabata?.workS ?? 20}s / ${b.tabata?.restS ?? 10}s × ${b.tabata?.rounds ?? b.rounds} · ${n} exercises`
-    : `Interval · ${n} exercises · ${b.rounds} rounds`
+  const blocks = r.definition.blocks
+  if (!blocks.length) return 'Empty'
+  const n = blocks.reduce((k, x) => k + x.slots.length, 0)
+  const parts = blocks.map((b) =>
+    b.method === 'TABATA' ? `Tabata ${b.tabata?.workS ?? 20}/${b.tabata?.restS ?? 10} × ${b.tabata?.rounds ?? b.rounds}` : `Interval × ${b.rounds}`,
+  )
+  return `${parts.join(' + ')} · ${n} exercises · ${formatDuration(routineSeconds(r.definition))}`
 }
 
 export function HomeScreen() {
@@ -22,14 +24,7 @@ export function HomeScreen() {
   const nav = useNavigate()
 
   const edit = (r: Routine) => {
-    const b = r.definition.blocks[0]
-    setDraft({
-      routineId: r.id,
-      name: r.name,
-      method: b?.method ?? 'INTERVAL',
-      rounds: b?.method === 'TABATA' ? (b.tabata?.rounds ?? 8) : (b?.rounds ?? 3),
-      slots: r.definition.blocks.flatMap((x) => x.slots),
-    })
+    setDraft({ routineId: r.id, name: r.name, def: structuredClone(r.definition), target: Math.max(0, r.definition.blocks.length - 1) })
     nav('/playlist')
   }
 

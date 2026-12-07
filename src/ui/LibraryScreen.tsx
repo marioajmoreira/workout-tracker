@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { db } from '../data/db'
 import { filterExercises } from '../domain/library'
 import { MUSCLE_LABELS } from '../domain/muscles'
+import { addSlots, defaultSlot, exerciseIds } from '../domain/routine'
 import type { EquipmentType, Exercise } from '../domain/types'
 import { Screen, useDraft, useProfile } from './common'
 
@@ -17,10 +18,6 @@ const TYPE_LABEL: Record<EquipmentType, string> = {
   other: 'Other',
 }
 
-export function defaultSlot(ex: Exercise) {
-  if (ex.default_mode === 'TIME') return { exerciseId: ex.id, mode: 'TIME' as const, workS: 40 }
-  return { exerciseId: ex.id, mode: ex.default_mode, repMin: 8, repMax: 12 }
-}
 
 export function LibraryScreen() {
   const [profile] = useProfile()
@@ -33,16 +30,24 @@ export function LibraryScreen() {
 
   const visible = filterExercises(exercises, { equipment, profile, type, query }).sort((a, b) => a.name.localeCompare(b.name))
   const typesHere = ['all', ...new Set(filterExercises(exercises, { equipment, profile }).map((e) => e.equipment_type))] as (EquipmentType | 'all')[]
-  const inDraft = new Set(draft.slots.map((s) => s.exerciseId))
+  const target = Math.min(draft.target, draft.def.blocks.length - 1)
+  const targetBlock = draft.def.blocks[target]
+  const inDraft = exerciseIds(draft.def)
+  const inTarget = new Set(targetBlock?.slots.map((s) => s.exerciseId) ?? [])
+  const total = draft.def.blocks.reduce((n, b) => n + b.slots.length, 0)
 
-  const toggle = (ex: Exercise) =>
-    setDraft({
-      ...draft,
-      slots: inDraft.has(ex.id) ? draft.slots.filter((s) => s.exerciseId !== ex.id) : [...draft.slots, defaultSlot(ex)],
-    })
+  // + adds to the target block; ✓ (already in the target block) removes it from there.
+  const toggle = (ex: Exercise) => {
+    if (!targetBlock) return
+    const def = inTarget.has(ex.id)
+      ? { ...draft.def, blocks: draft.def.blocks.map((b, i) => (i === target ? { ...b, slots: b.slots.filter((s) => s.exerciseId !== ex.id) } : b)) }
+      : addSlots(draft.def, target, [defaultSlot(ex)])
+    setDraft({ ...draft, def })
+  }
 
   return (
     <Screen
+      actionBar
       title={profile}
       right={
         <span className="flex gap-1.5">
@@ -80,7 +85,8 @@ export function LibraryScreen() {
 
       <ul className="grid gap-2 md:grid-cols-2">
         {visible.map((ex) => {
-          const on = inDraft.has(ex.id)
+          const on = inTarget.has(ex.id)
+          const elsewhere = !on && inDraft.has(ex.id)
           return (
             <li key={ex.id} className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-900">
               <Link to={`/exercise/${ex.id}`} className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -97,7 +103,10 @@ export function LibraryScreen() {
                     </span>
                   ))}
                 </span>
-                <span className="text-xs text-slate-400">{TYPE_LABEL[ex.equipment_type]}</span>
+                <span className="text-xs text-slate-400">
+                  {TYPE_LABEL[ex.equipment_type]}
+                  {elsewhere ? ' · already in another block' : ''}
+                </span>
               </Link>
               <button
                 onClick={() => toggle(ex)}
@@ -114,7 +123,10 @@ export function LibraryScreen() {
 
       <div className="fixed left-3 right-3 bottom-20 max-w-3xl mx-auto">
         <button onClick={() => nav('/playlist')} className="w-full min-h-16 flex justify-between items-center px-5 rounded-2xl bg-orange-500 text-orange-950 font-bold text-lg">
-          <span>Playlist · {draft.slots.length} exercises</span>
+          <span className="text-left leading-tight">
+            Playlist · {total} exercises
+            {draft.def.blocks.length > 1 && <span className="block text-xs font-semibold">Adding to {targetBlock?.name || `block ${target + 1}`}</span>}
+          </span>
           <span>Review ›</span>
         </button>
       </div>

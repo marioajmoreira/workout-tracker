@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from '../data/db'
-import type { Profile, Slot, TimerMethod } from '../domain/types'
+import { newBlock } from '../domain/routine'
+import type { Profile, RoutineDefinition } from '../domain/types'
 
 export function useProfile(): [Profile, (p: Profile) => void] {
   // Device-local on purpose: the phone can be on Gym while the tablet stays on Home.
@@ -11,15 +12,15 @@ export function useProfile(): [Profile, (p: Profile) => void] {
   return [profile, (p) => void db.kv.put({ key: 'active_profile', value: p })]
 }
 
-// ---------- Playlist draft shared by Library and the playlist editor ----------
+// ---------- Playlist (routine) draft shared by Library and the routine editor ----------
 export interface Draft {
   routineId: string | null
   name: string
-  method: TimerMethod
-  rounds: number
-  slots: Slot[]
+  def: RoutineDefinition
+  /** Block that Library's + adds to. */
+  target: number
 }
-const emptyDraft = (): Draft => ({ routineId: null, name: 'New playlist', method: 'INTERVAL', rounds: 3, slots: [] })
+const emptyDraft = (): Draft => ({ routineId: null, name: 'New playlist', def: { blocks: [newBlock('INTERVAL', 'Main')] }, target: 0 })
 
 const DraftCtx = createContext<{ draft: Draft; setDraft: (d: Draft) => void; reset: () => void } | null>(null)
 
@@ -34,9 +35,10 @@ export function useDraft() {
 }
 
 // ---------- Small building blocks ----------
-export function Screen({ title, back, children, right }: { title: string; back?: string; children: ReactNode; right?: ReactNode }) {
+export function Screen({ title, back, children, right, actionBar }: { title: string; back?: string; children: ReactNode; right?: ReactNode; actionBar?: boolean }) {
+  // With a fixed action bar above the nav, leave room so the last item can scroll clear of both.
   return (
-    <div className="flex flex-col gap-4 px-5 pt-4 pb-28 max-w-3xl mx-auto w-full">
+    <div className={`flex flex-col gap-4 px-5 pt-4 ${actionBar ? 'pb-48' : 'pb-28'} max-w-3xl mx-auto w-full`}>
       <div className="flex items-center gap-3">
         {back && (
           <Link to={back} aria-label="Back" className="w-12 h-12 grid place-items-center rounded-2xl bg-slate-900 text-2xl">

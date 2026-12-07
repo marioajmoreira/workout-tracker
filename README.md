@@ -9,7 +9,7 @@ works offline, stores data in IndexedDB and (from milestone 2) syncs to a Google
 |---|---|---|
 | 1 | Data model, seed data, exercise library with muscle map, playlist builder, equipment editor, custom and combined exercises | ✅ |
 | 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | ✅ |
-| 3 | Routine builder (blocks, modes, per-exercise settings) | |
+| 3 | Routine builder (blocks, modes, per-exercise settings) | ✅ |
 | 4 | Workout player, Interval + Tabata timers, voice/beep cues | |
 | 5 | Set logging, last time, PRs, history, charts, progression | |
 | 6 | Dashboard, PWA install polish, Google Cloud guide | |

@@ -90,14 +90,12 @@ describe('playlist helpers', () => {
     expect(moveItem(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c'])
   })
 
-  it('turns a Tabata draft into a rotating Tabata block of TIME slots', () => {
-    const swing = SEED_EXERCISES[0]
-    const r = draftToRoutine({ routineId: null, name: ' Finisher ', method: 'TABATA', rounds: 8, slots: [{ exerciseId: swing.id, mode: 'REPS' }, { exerciseId: SEED_EXERCISES[1].id, mode: 'REPS' }] })
-    const b = r.definition.blocks[0]
+  it('saves a playlist draft as a routine with its blocks', () => {
+    const def = { blocks: [{ name: 'Main', method: 'TABATA' as const, rounds: 8, restBetweenExercisesS: 0, restBetweenRoundsS: 0, slots: [{ exerciseId: SEED_EXERCISES[0].id, mode: 'TIME' as const }] }] }
+    const r = draftToRoutine({ routineId: null, name: ' Finisher ', def })
     expect(r.name).toBe('Finisher')
-    expect(b.method).toBe('TABATA')
-    expect(b.tabata).toMatchObject({ workS: 20, restS: 10, rounds: 8, cycle: 'ROTATE' })
-    expect(b.slots.every((s) => s.mode === 'TIME')).toBe(true)
+    expect(r.definition).toBe(def)
+    expect(draftToRoutine({ routineId: 'abc', name: '', def }).id).toBe('abc')
   })
 
   it('reports primary-muscle coverage for a routine', () => {
