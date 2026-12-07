@@ -5,7 +5,10 @@ import { formatDateTime } from '../domain/dates'
 import { useState } from 'react'
 import { CLIENT_ID } from '../sync/auth'
 import { connectGoogle, disconnectGoogle, syncNow, useSyncState } from '../sync/controller'
-import { Screen } from './common'
+import { DEFAULT_CUES, type CueSettings } from '../player/cues'
+import { beep, say, unlockAudio, vibrate } from '../player/output'
+import { saveCueSettings } from '../player/session'
+import { Screen, Stepper } from './common'
 
 async function exportJson() {
   const data = {
@@ -48,9 +51,7 @@ export function SettingsScreen() {
         </button>
       </div>
 
-      <section className="p-4 rounded-2xl border border-dashed border-slate-700 text-sm text-slate-400">
-        Voice, beeps, vibration and cue timings arrive with the workout player in milestone 4.
-      </section>
+      <CueSettingsSection />
 
       {counts && (
         <p className="text-xs text-slate-500">
@@ -149,4 +150,51 @@ function DeviceName() {
 
 export function defaultDeviceName() {
   return /Mobile/i.test(navigator.userAgent) ? 'Phone' : 'Tablet'
+}
+
+function CueSettingsSection() {
+  const row = useLiveQuery(() => db.settings.get('cues'), [])
+  let s: CueSettings = DEFAULT_CUES
+  try {
+    s = { ...DEFAULT_CUES, ...(row ? JSON.parse(row.value) : {}) }
+  } catch {
+    /* keep defaults */
+  }
+  const set = (patch: Partial<CueSettings>) => void saveCueSettings({ ...s, ...patch }, db)
+  const toggles: [keyof CueSettings, string][] = [
+    ['voice', 'Voice cues'],
+    ['beeps', 'Beeps'],
+    ['haptics', 'Vibration'],
+    ['halfway', 'Halfway cue (phases over 45s)'],
+  ]
+  return (
+    <section aria-label="Workout cues" className="flex flex-col p-4 rounded-2xl bg-slate-900">
+      <h2 className="font-semibold mb-1">Workout cues</h2>
+      {toggles.map(([k, label]) => (
+        <label key={k} className="flex justify-between items-center min-h-14 border-b border-slate-800">
+          <span>{label}</span>
+          <input type="checkbox" checked={Boolean(s[k])} onChange={(e) => set({ [k]: e.target.checked })} className="w-7 h-7 accent-orange-500" />
+        </label>
+      ))}
+      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-slate-800">
+        <span className="text-sm">Every 5 seconds from</span>
+        <Stepper label="5-second cue threshold" value={s.fiveSecondFrom} min={10} max={60} step={5} unit="s" onChange={(v) => set({ fiveSecondFrom: v })} />
+      </div>
+      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-slate-800">
+        <span className="text-sm">Every second below</span>
+        <Stepper label="per-second threshold" value={s.perSecondBelow} min={4} max={15} unit="s" onChange={(v) => set({ perSecondBelow: v })} />
+      </div>
+      <button
+        onClick={() => {
+          unlockAudio()
+          if (s.beeps) beep('go')
+          if (s.voice) setTimeout(() => say('Rest. Next, kettlebell swing, 12 kilos'), 450)
+          if (s.haptics) vibrate(200)
+        }}
+        className="mt-3 min-h-12 rounded-xl bg-slate-800 font-semibold"
+      >
+        Test sound
+      </button>
+    </section>
+  )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { seedIfEmpty } from './data/repo'
 import { startSyncTriggers } from './sync/controller'
 import { SyncPill } from './ui/SyncPill'
@@ -10,6 +10,7 @@ import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
 import { HomeScreen } from './ui/HomeScreen'
 import { LibraryScreen } from './ui/LibraryScreen'
+import { PlayerScreen } from './ui/PlayerScreen'
 import { PlaylistScreen } from './ui/PlaylistScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 
@@ -58,21 +59,32 @@ export default function App() {
   return (
     <HashRouter>
       <DraftProvider>
-        <Header />
-        <Routes>
-          <Route path="/" element={<HomeScreen />} />
-          <Route path="/library" element={<LibraryScreen />} />
-          <Route path="/playlist" element={<PlaylistScreen />} />
-          <Route path="/exercise/combine" element={<CombineScreen />} />
-          <Route path="/exercise/new" element={<ExerciseEditScreen />} />
-          <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
-          <Route path="/exercise/:id" element={<ExerciseScreen />} />
-          <Route path="/equipment" element={<EquipmentScreen />} />
-          <Route path="/settings" element={<SettingsScreen />} />
-          <Route path="/stats" element={<div className="p-5 text-slate-400">The weekly dashboard arrives in milestone 6.</div>} />
-        </Routes>
-        <BottomNav />
+        <Shell />
       </DraftProvider>
     </HashRouter>
+  )
+}
+
+function Shell() {
+  // The workout player is full screen: no header, no bottom navigation.
+  const playing = useLocation().pathname.startsWith('/play/')
+  return (
+    <>
+      {!playing && <Header />}
+      <Routes>
+        <Route path="/" element={<HomeScreen />} />
+        <Route path="/library" element={<LibraryScreen />} />
+        <Route path="/playlist" element={<PlaylistScreen />} />
+        <Route path="/play/:routineId" element={<PlayerScreen />} />
+        <Route path="/exercise/combine" element={<CombineScreen />} />
+        <Route path="/exercise/new" element={<ExerciseEditScreen />} />
+        <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
+        <Route path="/exercise/:id" element={<ExerciseScreen />} />
+        <Route path="/equipment" element={<EquipmentScreen />} />
+        <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/stats" element={<div className="p-5 text-slate-400">The weekly dashboard arrives in milestone 6.</div>} />
+      </Routes>
+      {!playing && <BottomNav />}
+    </>
   )
 }

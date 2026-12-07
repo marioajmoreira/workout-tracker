@@ -10,7 +10,7 @@ works offline, stores data in IndexedDB and (from milestone 2) syncs to a Google
 | 1 | Data model, seed data, exercise library with muscle map, playlist builder, equipment editor, custom and combined exercises | ✅ |
 | 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | ✅ |
 | 3 | Routine builder (blocks, modes, per-exercise settings) | ✅ |
-| 4 | Workout player, Interval + Tabata timers, voice/beep cues | |
+| 4 | Workout player, Interval + Tabata timers, voice/beep cues | ✅ |
 | 5 | Set logging, last time, PRs, history, charts, progression | |
 | 6 | Dashboard, PWA install polish, Google Cloud guide | |
 
@@ -75,3 +75,18 @@ Rules: never edit an `id`; to remove something set `deleted` to TRUE (deleting t
 put it back); muscles are a comma list such as `glutes, upper back`; weights accept `12.5` or `12,5`;
 dates can be typed as `07/12/2026 18:30`. A row the app cannot read is skipped and listed in Settings,
 and if the device has a good copy it is written back over the broken row.
+
+## Workout player
+
+- Remaining time is always computed from timestamps (`Date.now`), never by counting ticks: no drift,
+  and after the app was in the background it resumes exactly on schedule (several phases at once if needed),
+  without replaying missed cues.
+- Cues (configurable in Settings): "Get ready" + 3-2-1 beeps, then GO; voice every 5 s from 30 s;
+  every second below 10 s with beeps on 3-2-1; "Halfway" on phases over 45 s; during rest the next
+  exercise and its weight are announced.
+- Reps mode: work is open-ended until DONE; the log sheet opens over the rest countdown (weight and reps
+  prefilled from last time). With no rest after a set, the clock holds until the sheet is closed.
+- Tabata: end-of-block sheet for weight per exercise and reps per round (optional).
+- Screen wake lock while a workout runs, re-acquired when the app returns to the front.
+- No network calls while a workout runs; the outbox is pushed when it ends.
+- A workout in progress is saved on the device, so it can be resumed if the app is closed.
