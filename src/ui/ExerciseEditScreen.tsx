@@ -39,7 +39,7 @@ export function ExerciseEditScreen() {
     setForm(source ? formFromExercise(source, !editing) : blankForm())
   }, [all, form, id, fromId, editing, prefilled])
 
-  if (!all || !form) return <Screen title="Exercise"><p className="text-neutral-400">Loading…</p></Screen>
+  if (!all || !form) return <Screen title="Exercise"><p className="text-stone-600">Loading…</p></Screen>
   const set = (patch: Partial<ExerciseForm>) => setForm({ ...form, ...patch })
   const back = editing ? `/exercise/${id}` : '/library'
 
@@ -56,16 +56,16 @@ export function ExerciseEditScreen() {
 
   return (
     <Screen title={editing ? 'Edit exercise' : 'New exercise'} back={back}>
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-stone-600">
         Name
-        <input value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Kettlebell halo with twist" className="min-h-12 rounded-xl border border-neutral-700 bg-neutral-900 px-3 text-lg font-semibold text-white" />
+        <input value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Kettlebell halo with twist" className="min-h-12 rounded-xl border border-stone-300 bg-white px-3 text-lg font-semibold text-stone-950" />
       </label>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-xs text-neutral-400 mb-1">Equipment</legend>
+        <legend className="text-xs text-stone-600 mb-1">Equipment</legend>
         <div className="grid grid-cols-3 gap-1.5">
           {TYPES.map((t) => (
-            <button key={t.value} aria-pressed={form.equipment_type === t.value} onClick={() => set({ equipment_type: t.value, implements: t.value === 'bodyweight' ? 1 : form.implements })} className={`min-h-12 rounded-xl text-sm font-semibold ${form.equipment_type === t.value ? 'bg-neutral-200 text-neutral-950' : 'border border-neutral-700 bg-neutral-900'}`}>
+            <button key={t.value} aria-pressed={form.equipment_type === t.value} onClick={() => set({ equipment_type: t.value, implements: t.value === 'bodyweight' ? 1 : form.implements })} className={`min-h-12 rounded-xl text-sm font-semibold ${form.equipment_type === t.value ? 'bg-stone-900 text-white' : 'border border-stone-300 bg-white'}`}>
               {t.label}
             </button>
           ))}
@@ -73,8 +73,8 @@ export function ExerciseEditScreen() {
       </fieldset>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xs text-neutral-400">Muscles · tap once for primary, twice for secondary, three times to clear</h2>
-        <div className="p-3 rounded-3xl bg-neutral-900/60">
+        <h2 className="text-xs text-stone-600">Muscles · tap once for primary, twice for secondary, three times to clear</h2>
+        <div className="p-3 rounded-3xl bg-white">
           <BodyMap fill={exerciseFill(form.primary, form.secondary)} label="Tap a muscle to set it" onPick={(m) => set(cycleMuscle(form, m))} />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -85,7 +85,7 @@ export function ExerciseEditScreen() {
                 key={m}
                 onClick={() => set(cycleMuscle(form, m))}
                 aria-label={`${MUSCLE_LABELS[m]}: ${st === 'none' ? 'not worked' : st}`}
-                className={`min-h-11 px-3 rounded-full text-sm ${st === 'primary' ? 'bg-red-600 text-white font-bold' : st === 'secondary' ? 'border border-red-800 text-red-400' : 'border border-neutral-700 text-neutral-300'}`}
+                className={`min-h-11 px-3 rounded-full text-sm ${st === 'primary' ? 'bg-coral text-coral-ink font-bold' : st === 'secondary' ? 'border border-coral text-coral-deep' : 'border border-stone-300 text-stone-700'}`}
               >
                 {MUSCLE_LABELS[m]}
               </button>
@@ -95,7 +95,7 @@ export function ExerciseEditScreen() {
       </section>
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-neutral-400">Default mode</span>
+        <span className="text-xs text-stone-600">Default mode</span>
         <Segmented<SlotMode>
           label="Default mode"
           value={form.default_mode}
@@ -110,7 +110,7 @@ export function ExerciseEditScreen() {
 
       {form.equipment_type !== 'bodyweight' && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-neutral-400">Uses</span>
+          <span className="text-xs text-stone-600">Uses</span>
           <Segmented<'1' | '2'>
             label="Implements"
             value={String(form.implements) as '1' | '2'}
@@ -123,34 +123,34 @@ export function ExerciseEditScreen() {
         </div>
       )}
 
-      <label className="flex justify-between items-center gap-3 min-h-14 px-4 rounded-2xl bg-neutral-900">
+      <label className="flex justify-between items-center gap-3 min-h-14 px-4 rounded-2xl bg-white">
         <span className="flex flex-col">
           <span className="font-semibold">Track estimated 1RM</span>
-          <span className="text-xs text-neutral-400">Turn off for swings, halos, get-ups and mobility work</span>
+          <span className="text-xs text-stone-600">Turn off for swings, halos, get-ups and mobility work</span>
         </span>
-        <input type="checkbox" checked={form.track_1rm} onChange={(e) => set({ track_1rm: e.target.checked })} className="w-7 h-7 accent-red-600" />
+        <input type="checkbox" checked={form.track_1rm} onChange={(e) => set({ track_1rm: e.target.checked })} className="w-7 h-7 accent-coral" />
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-stone-600">
         Form cues
-        <textarea value={form.form_cues} onChange={(e) => set({ form_cues: e.target.value })} rows={form.components.length ? 5 : 3} placeholder="Short reminders you want to see mid-workout" className="rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-base text-white" />
+        <textarea value={form.form_cues} onChange={(e) => set({ form_cues: e.target.value })} rows={form.components.length ? 5 : 3} placeholder="Short reminders you want to see mid-workout" className="rounded-xl border border-stone-300 bg-white p-3 text-base text-stone-950" />
       </label>
 
       {form.components.length > 0 && (
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-stone-600">
           Combined from: {form.components.map((c) => all.find((e) => e.id === c)?.name ?? 'removed exercise').join(' → ')}
         </p>
       )}
 
       {errors.length > 0 && (
-        <ul role="alert" className="p-3 rounded-xl bg-red-950/60 border border-red-900 text-sm text-red-200">
+        <ul role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
           {errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       )}
 
-      <button onClick={onSave} className="min-h-16 rounded-2xl bg-red-600 text-white font-bold text-lg">
+      <button onClick={onSave} className="min-h-16 rounded-2xl bg-coral text-coral-ink font-bold text-lg">
         {editing ? 'Save changes' : 'Add to library'}
       </button>
       {editing && (
@@ -160,7 +160,7 @@ export function ExerciseEditScreen() {
             await softDelete('exercises', id!)
             nav('/library', { replace: true })
           }}
-          className="min-h-14 rounded-2xl bg-neutral-900 text-red-300 font-semibold"
+          className="min-h-14 rounded-2xl bg-white text-red-700 font-semibold"
         >
           Remove from library
         </button>

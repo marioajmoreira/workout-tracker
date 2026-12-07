@@ -3,7 +3,7 @@
 Personal kettlebell / dumbbell / gym workout tracker. Installable PWA (React + TypeScript + Vite),
 works offline, keeps a working copy in IndexedDB and syncs to a Google Sheet in my own Drive.
 
-Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: black, white and red.
+Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: light "Paper & Coral" (warm off-white, near-black text, coral accent).
 
 ## Status
 
@@ -25,7 +25,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 - **Search** by name or muscle ("glutes", "press") and **filter** by equipment type.
 - **Home / Gym profiles**: the library only shows what the active profile's kit allows
   (e.g. dumbbell-pair exercises are hidden at home while only one dumbbell is owned).
-- **Body map**: original front and back SVG with 18 regions; primary muscles bright red, secondary dark red.
+- **Body map**: original front and back SVG with 18 regions; primary muscles coral, secondary light coral.
 - **Custom exercises**: create from blank, edit any exercise (seeded ones too), remove from the library.
   Muscles are set by tapping the body map or chips (once = primary, twice = secondary, three times = clear).
 - **Variations**: copy an exercise as a starting point; the original becomes its substitute.
@@ -58,7 +58,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 - Library **+** adds to the chosen block.
 
 ### Milestone 4: workout player
-- **Full-screen player**: huge countdown, red for work, white for rest, current and next exercise,
+- **Full-screen player**: huge countdown, coral for work, near-black for rest, current and next exercise,
   target weight and reps, last time, block and round x/y; tablet landscape uses two columns.
 - **Interval**: Reps work is open-ended until **DONE**; Time work counts down; Reps-in-time counts down and can end early.
 - **Tabata**: rotate or repeat exercises, several Tabatas with rest between; 60 s rest between blocks.
@@ -75,7 +75,8 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 
 ### Milestone 4b: Health (sauna and cold plunge)
 - **Health** tab with **Sauna** and **Cold plunge**: target time, optional temperature (°C), breathing pattern; remembered per type.
-- **Session screen** (dark red for sauna, white for cold): large count-up timer, time to go / over target, progress bar,
+- **Session screen** (coral for sauna, near-black for cold): large count-up timer, time to go / over target, progress bar,
+  **adjust the target mid-session** (sauna ±5 min, cold ±30 s),
   pause/resume, finish with temperature, Easy/OK/Hard and notes; screen kept on; resumes if the app is closed.
 - **Time cues**: sauna every 5 minutes, 1-minute warning, target reached; cold plunge every 30 seconds, 15-second warning, target reached.
 - **Guided breathing**: an expanding/shrinking circle with the step and seconds left, soft tick (or spoken "Breathe in / Hold / Breathe out"
@@ -108,12 +109,13 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: blac
 | Settings → Workout cues | Every 5 seconds from | 30 s | 10–60 s, step 5 | Synced |
 | Settings → Workout cues | Every second below | 10 s | 4–15 s | Synced |
 | Settings → Workout cues | Test sound | | action | |
-| Health | Sauna: target time | 15 min | 1–60 min | Synced |
+| Health | Sauna: target time | 15 min | 1–90 min | Synced |
 | Health | Sauna: temperature | empty | any °C | Synced |
 | Health | Sauna: breathing pattern | Box 4-4-4-4 | 5 patterns | Synced |
 | Health | Cold plunge: target time | 3 min | 0.5–15 min, step 0.5 | Synced |
 | Health | Cold plunge: temperature | empty | any °C | Synced |
 | Health | Cold plunge: breathing pattern | Long exhale 4-8 | 5 patterns | Synced |
+| Health session | Target ± during the session | | sauna ±5 min (up to 120), cold ±30 s (up to 30 min) | This session |
 | Health session | Guided breathing on/off, Voice guide on/off, pattern | On / Off / per type | | This session |
 | Settings → Equipment | Kit per profile (type, weight of one, quantity) | Mario's home kit; gym types | | Synced |
 | Settings | Export backup (JSON) | | action | |

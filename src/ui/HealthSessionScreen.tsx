@@ -83,13 +83,22 @@ export function HealthSessionScreen() {
     }
   }, [now]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!a || !breath) return <div className="p-6 text-neutral-400">Loading…</div>
+  if (!a || !breath) return <div className="p-6 text-stone-600">Loading…</div>
 
   const sauna = a.type === 'SAUNA'
-  const look = sauna ? 'bg-red-950 text-white' : 'bg-white text-black'
-  const soft = sauna ? 'bg-white/10' : 'bg-black/[0.06]'
+  const look = sauna ? 'bg-coral text-coral-ink' : 'bg-stone-950 text-white'
+  const soft = sauna ? 'bg-black/10' : 'bg-white/10'
   const over = a.targetS ? elapsedS - a.targetS : null
   const progress = a.targetS ? Math.min(100, (elapsedS / a.targetS) * 100) : 0
+
+  // Adjust the target mid-session (sauna ±5 min, cold ±30 s); its warnings re-arm for the new time.
+  const changeTarget = (dir: 1 | -1) => {
+    const step = sauna ? 300 : 30
+    const next = Math.max(step, Math.min(sauna ? 7200 : 1800, (a.targetS ?? 0) + dir * step))
+    fired.current.delete('warn')
+    fired.current.delete('target')
+    update({ ...a, targetS: next })
+  }
 
   const togglePause = () => {
     unlockAudio()
@@ -108,32 +117,41 @@ export function HealthSessionScreen() {
           {HEALTH_LABEL[a.type]}
           {a.temperatureC !== null ? ` · ${a.temperatureC}°C` : ''}
         </span>
-        <span className={`px-2.5 py-1 rounded-full ${soft}`}>{paused ? 'PAUSED' : a.targetS ? `Target ${mmss(a.targetS)}` : 'No target'}</span>
+        <span className={`px-2.5 py-1 rounded-full ${soft}`}>{paused ? 'PAUSED' : 'In progress'}</span>
       </div>
 
       <div className="flex flex-col items-center gap-1 pt-2">
-        <span className="font-display font-bold leading-none tabular-nums text-[7rem] md:text-[10rem]" aria-live="off">
+        <span className="font-display font-bold leading-none tabular-nums text-[5.5rem] md:text-[10rem]" aria-live="off">
           {mmss(Math.floor(elapsedS))}
         </span>
         {over !== null && <span className="text-lg font-semibold">{over < 0 ? `${mmss(Math.ceil(-over))} to go` : over < 1 ? 'Target reached' : `+${mmss(Math.floor(over))} over target`}</span>}
+        <div className="flex items-center gap-2 mt-1">
+          <button aria-label={`Shorten target by ${sauna ? '5 minutes' : '30 seconds'}`} onClick={() => changeTarget(-1)} className={`min-h-12 px-4 rounded-xl font-bold ${soft}`}>
+            −{sauna ? '5 min' : '30s'}
+          </button>
+          <span className="min-w-28 text-center font-semibold">{a.targetS ? `Target ${mmss(a.targetS)}` : 'No target'}</span>
+          <button aria-label={`Extend target by ${sauna ? '5 minutes' : '30 seconds'}`} onClick={() => changeTarget(1)} className={`min-h-12 px-4 rounded-xl font-bold ${soft}`}>
+            +{sauna ? '5 min' : '30s'}
+          </button>
+        </div>
         {a.targetS && (
           <div className={`w-full h-2.5 mt-2 rounded-full overflow-hidden ${soft}`}>
-            <div className={`h-full ${sauna ? 'bg-red-500' : 'bg-black'}`} style={{ width: `${progress}%` }} />
+            <div className={`h-full ${sauna ? 'bg-coral-ink' : 'bg-white'}`} style={{ width: `${progress}%` }} />
           </div>
         )}
       </div>
 
       {a.breathing ? (
-        <section aria-label="Guided breathing" className="flex-1 flex flex-col items-center justify-center gap-3 py-2">
-          <div className="relative w-72 h-72 md:w-80 md:h-80 grid place-items-center">
-            <div className={`absolute inset-0 rounded-full ${sauna ? 'bg-red-600/25' : 'bg-black/[0.06]'}`} />
+        <section aria-label="Guided breathing" className="flex-1 flex flex-col items-center justify-center gap-2 py-1">
+          <div className="relative w-56 h-56 md:w-80 md:h-80 grid place-items-center">
+            <div className={`absolute inset-0 rounded-full ${sauna ? 'bg-coral-ink/10' : 'bg-white/10'}`} />
             <div
-              className={`absolute inset-0 rounded-full ${sauna ? 'bg-red-600' : 'bg-black'}`}
+              className={`absolute inset-0 rounded-full ${sauna ? 'bg-coral-ink' : 'bg-white'}`}
               style={{ transform: `scale(${breath.scale})`, transition: 'transform 120ms linear' }}
             />
-            <div className={`relative flex flex-col items-center text-white`}>
-              <span className="text-xl font-bold">{breath.step.label}</span>
-              <span className="font-display text-5xl font-bold tabular-nums">{breath.stepRemaining}</span>
+            <div className={`relative flex flex-col items-center ${sauna ? 'text-white' : 'text-black'}`}>
+              <span className="text-lg font-bold">{breath.step.label}</span>
+              <span className="font-display text-4xl font-bold tabular-nums">{breath.stepRemaining}</span>
             </div>
           </div>
           <span className="text-sm opacity-80">
@@ -148,7 +166,7 @@ export function HealthSessionScreen() {
                   lastStep.current = ''
                   update({ ...a, pattern: p.id, breathStart: paused ? a.clock.pausedAt! : Date.now() })
                 }}
-                className={`shrink-0 min-h-11 px-3 rounded-full text-sm font-semibold ${p.id === a.pattern ? (sauna ? 'bg-white text-black' : 'bg-black text-white') : soft}`}
+                className={`shrink-0 min-h-11 px-3 rounded-full text-sm font-semibold ${p.id === a.pattern ? (sauna ? 'bg-stone-950 text-white' : 'bg-white text-black') : soft}`}
               >
                 {p.name}
               </button>
@@ -184,7 +202,7 @@ export function HealthSessionScreen() {
         <button onClick={togglePause} className={`min-h-16 rounded-2xl font-bold ${soft}`}>
           {paused ? 'Resume' : 'Pause'}
         </button>
-        <button onClick={() => setFinishing(true)} className={`min-h-16 rounded-2xl font-bold ${sauna ? 'bg-white text-black' : 'bg-black text-white'}`}>
+        <button onClick={() => setFinishing(true)} className={`min-h-16 rounded-2xl font-bold ${sauna ? 'bg-stone-950 text-white' : 'bg-white text-black'}`}>
           Finish
         </button>
       </div>
@@ -249,23 +267,23 @@ function FinishSheet(props: {
       <label className="flex justify-between items-center gap-3">
         <span>Temperature</span>
         <span className="flex items-center gap-2">
-          <input inputMode="decimal" value={temp} placeholder="—" onChange={(e) => setTemp(e.target.value)} className="w-24 min-h-12 rounded-xl border border-neutral-700 bg-neutral-900 px-3 text-xl font-bold text-white text-center" />
+          <input inputMode="decimal" value={temp} placeholder="—" onChange={(e) => setTemp(e.target.value)} className="w-24 min-h-12 rounded-xl border border-stone-300 bg-white px-3 text-xl font-bold text-stone-950 text-center" />
           °C
         </span>
       </label>
       <section className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest text-neutral-400">How did it feel?</span>
+        <span className="text-xs font-semibold uppercase tracking-widest text-stone-600">How did it feel?</span>
         <FeelPicker value={feel} onChange={setFeel} />
       </section>
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-stone-600">
         Notes (optional)
-        <input value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-12 rounded-xl border border-neutral-700 bg-neutral-900 px-3 text-base text-white" />
+        <input value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-12 rounded-xl border border-stone-300 bg-white px-3 text-base text-stone-950" />
       </label>
       <div className="grid grid-cols-3 gap-2">
-        <button onClick={props.onDiscard} className="min-h-16 rounded-2xl bg-neutral-800 font-bold text-red-300">
+        <button onClick={props.onDiscard} className="min-h-16 rounded-2xl bg-stone-200 font-bold text-red-700">
           Discard
         </button>
-        <button onClick={props.onBack} className="min-h-16 rounded-2xl bg-neutral-800 font-bold">
+        <button onClick={props.onBack} className="min-h-16 rounded-2xl bg-stone-200 font-bold">
           Back
         </button>
         <button
@@ -274,7 +292,7 @@ function FinishSheet(props: {
             setBusy(true)
             await props.onSave({ temperatureC: temp.trim() && Number.isFinite(t) ? t : null, feel, notes: notes.trim() })
           }}
-          className="min-h-16 rounded-2xl bg-red-600 text-white text-lg font-bold disabled:opacity-60"
+          className="min-h-16 rounded-2xl bg-coral text-coral-ink text-lg font-bold disabled:opacity-60"
         >
           Save
         </button>

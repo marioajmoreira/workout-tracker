@@ -25,7 +25,7 @@ function slotSummary(s: Slot, b: Block) {
   return `${s.repMin}–${s.repMax} reps${w}${rest}`
 }
 
-const iconBtn = 'w-11 h-11 shrink-0 rounded-xl bg-neutral-800 font-bold disabled:opacity-30'
+const iconBtn = 'w-11 h-11 shrink-0 rounded-xl bg-stone-200 font-bold disabled:opacity-30'
 
 export function PlaylistScreen() {
   const { draft, setDraft, reset } = useDraft()
@@ -52,11 +52,11 @@ export function PlaylistScreen() {
 
   return (
     <Screen title={draft.routineId ? 'Edit playlist' : 'New playlist'} back="/library" actionBar>
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-stone-600">
         Name
-        <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="min-h-12 rounded-xl border border-neutral-700 bg-neutral-900 px-3 text-lg font-bold text-white" />
+        <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="min-h-12 rounded-xl border border-stone-300 bg-white px-3 text-lg font-bold text-stone-950" />
       </label>
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-stone-600">
         {formatDuration(routineSeconds(def))} · Covers: {covered.length ? covered.map((m) => MUSCLE_LABELS[m]).join(', ') : 'nothing yet'}
       </p>
 
@@ -81,16 +81,16 @@ export function PlaylistScreen() {
       ))}
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => setDef(addBlock(def, 'INTERVAL'))} className="min-h-14 rounded-2xl border border-dashed border-neutral-600 font-semibold">
+        <button onClick={() => setDef(addBlock(def, 'INTERVAL'))} className="min-h-14 rounded-2xl border border-dashed border-stone-400 font-semibold">
           + Interval block
         </button>
-        <button onClick={() => setDef(addBlock(def, 'TABATA'))} className="min-h-14 rounded-2xl border border-dashed border-neutral-600 font-semibold">
+        <button onClick={() => setDef(addBlock(def, 'TABATA'))} className="min-h-14 rounded-2xl border border-dashed border-stone-400 font-semibold">
           + Tabata block
         </button>
       </div>
 
       {errors.length > 0 && (
-        <ul role="alert" className="p-3 rounded-xl bg-red-950/60 border border-red-900 text-sm text-red-200">
+        <ul role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
           {errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
@@ -105,11 +105,11 @@ export function PlaylistScreen() {
               nav('/')
             }
           }}
-          className="min-h-16 rounded-2xl bg-neutral-800 font-bold"
+          className="min-h-16 rounded-2xl bg-stone-200 font-bold"
         >
           Discard
         </button>
-        <button onClick={onSave} className="min-h-16 rounded-2xl bg-red-600 text-white font-bold text-lg">
+        <button onClick={onSave} className="min-h-16 rounded-2xl bg-coral text-coral-ink font-bold text-lg">
           Save playlist
         </button>
       </div>
@@ -139,14 +139,14 @@ function BlockCard(props: {
       : `${b.rounds} rounds · ${b.restBetweenExercisesS}s between exercises · ${b.restBetweenRoundsS}s between rounds`
 
   return (
-    <section aria-label={b.name || `Block ${i + 1}`} className="flex flex-col gap-3 p-3 rounded-3xl bg-neutral-900 border border-neutral-800">
+    <section aria-label={b.name || `Block ${i + 1}`} className="flex flex-col gap-3 p-3 rounded-3xl bg-white border border-stone-200">
       <div className="flex items-center gap-1.5">
         <input
           aria-label="Block name"
           value={b.name ?? ''}
           placeholder={`Block ${i + 1}`}
           onChange={(e) => onChange(updateBlock(def, i, { name: e.target.value }))}
-          className="flex-1 min-w-0 min-h-11 rounded-xl bg-neutral-950 border border-neutral-800 px-3 font-bold"
+          className="flex-1 min-w-0 min-h-11 rounded-xl bg-white border border-stone-200 px-3 font-bold"
         />
         <button aria-label="Move block up" disabled={i === 0} onClick={() => onChange(moveBlock(def, i, -1))} className={iconBtn}>↑</button>
         <button aria-label="Move block down" disabled={i === count - 1} onClick={() => onChange(moveBlock(def, i, 1))} className={iconBtn}>↓</button>
@@ -157,7 +157,7 @@ function BlockCard(props: {
           onClick={() => {
             if (!b.slots.length || confirm(`Delete ${b.name || 'this block'} and its ${b.slots.length} exercises?`)) onChange(removeBlock(def, i))
           }}
-          className={`${iconBtn} text-red-300`}
+          className={`${iconBtn} text-red-700`}
         >
           ×
         </button>
@@ -173,15 +173,15 @@ function BlockCard(props: {
         onChange={(m) => onChange(setMethod(def, i, m))}
       />
 
-      <button onClick={() => setShowSettings(!showSettings)} aria-expanded={showSettings} className="flex justify-between items-center gap-2 min-h-11 text-left text-sm text-neutral-300">
+      <button onClick={() => setShowSettings(!showSettings)} aria-expanded={showSettings} className="flex justify-between items-center gap-2 min-h-11 text-left text-sm text-stone-700">
         <span>
           {settingsSummary} · {formatDuration(blockSeconds(b))}
         </span>
-        <span className="text-red-400 font-semibold shrink-0">{showSettings ? 'Done' : 'Settings'}</span>
+        <span className="text-coral-deep font-semibold shrink-0">{showSettings ? 'Done' : 'Settings'}</span>
       </button>
 
       {showSettings && (
-        <div className="flex flex-col gap-2 p-3 rounded-2xl bg-neutral-950/60">
+        <div className="flex flex-col gap-2 p-3 rounded-2xl bg-stone-100">
           {b.method === 'INTERVAL' ? (
             <>
               <Row label="Rounds"><Stepper label="rounds" value={b.rounds} min={1} max={30} onChange={(v) => onChange(updateBlock(def, i, { rounds: v }))} /></Row>
@@ -213,22 +213,22 @@ function BlockCard(props: {
       )}
 
       <ol className="flex flex-col gap-2">
-        {b.slots.length === 0 && <li className="text-sm text-neutral-400">No exercises yet.</li>}
+        {b.slots.length === 0 && <li className="text-sm text-stone-600">No exercises yet.</li>}
         {b.slots.map((s, k) => {
           const ex = byId.get(s.exerciseId)
           const key = `${i}:${k}`
           const isOpen = props.open === key
           return (
-            <li key={`${s.exerciseId}-${k}`} className="flex flex-col gap-2 p-2.5 rounded-2xl bg-neutral-950/70">
+            <li key={`${s.exerciseId}-${k}`} className="flex flex-col gap-2 p-2.5 rounded-2xl bg-stone-100">
               <div className="flex items-center gap-1.5">
-                <span className="w-6 font-display text-lg font-bold text-red-400">{k + 1}</span>
+                <span className="w-6 font-display text-lg font-bold text-coral-deep">{k + 1}</span>
                 <button onClick={() => props.setOpen(isOpen ? null : key)} aria-expanded={isOpen} className="flex-1 min-w-0 min-h-11 flex flex-col text-left">
                   <span className="font-semibold truncate">{ex?.name ?? 'Removed exercise'}</span>
-                  <span className="text-xs text-neutral-400">{slotSummary(s, b)}</span>
+                  <span className="text-xs text-stone-600">{slotSummary(s, b)}</span>
                 </button>
                 <button aria-label={`Move ${ex?.name} up`} disabled={k === 0} onClick={() => onChange(moveSlot(def, i, k, -1))} className={iconBtn}>↑</button>
                 <button aria-label={`Move ${ex?.name} down`} disabled={k === b.slots.length - 1} onClick={() => onChange(moveSlot(def, i, k, 1))} className={iconBtn}>↓</button>
-                <button aria-label={`Remove ${ex?.name}`} onClick={() => onChange(removeSlot(def, i, k))} className={`${iconBtn} text-red-300 text-xl`}>×</button>
+                <button aria-label={`Remove ${ex?.name}`} onClick={() => onChange(removeSlot(def, i, k))} className={`${iconBtn} text-red-700 text-xl`}>×</button>
               </div>
               {isOpen && (
                 <SlotEditor
@@ -249,7 +249,7 @@ function BlockCard(props: {
           )
         })}
       </ol>
-      <button onClick={props.onAddExercises} className="min-h-12 rounded-xl bg-neutral-800 font-semibold text-red-400">
+      <button onClick={props.onAddExercises} className="min-h-12 rounded-xl bg-stone-200 font-semibold text-coral-deep">
         + Add exercises to this block
       </button>
     </section>
@@ -258,7 +258,7 @@ function BlockCard(props: {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex justify-between items-center gap-3 text-sm text-neutral-300">
+    <div className="flex justify-between items-center gap-3 text-sm text-stone-700">
       <span>{label}</span>
       {children}
     </div>
@@ -280,7 +280,7 @@ function SlotEditor(props: {
   const loaded = props.exercise && props.exercise.equipment_type !== 'bodyweight'
 
   return (
-    <div className="flex flex-col gap-3 p-3 rounded-xl bg-neutral-900">
+    <div className="flex flex-col gap-3 p-3 rounded-xl bg-white">
       {b.method === 'INTERVAL' ? (
         <>
           <Segmented<SlotMode>
@@ -297,7 +297,7 @@ function SlotEditor(props: {
             <>
               <Row label="Reps from"><Stepper label="minimum reps" value={s.repMin ?? 8} min={1} max={100} onChange={(v) => onChange({ repMin: v, repMax: Math.max(v, s.repMax ?? v) })} /></Row>
               <Row label="to"><Stepper label="maximum reps" value={s.repMax ?? 12} min={s.repMin ?? 1} max={100} onChange={(v) => onChange({ repMax: v })} /></Row>
-              <p className="text-xs text-neutral-500">Work is open-ended: tap DONE when the set is finished.</p>
+              <p className="text-xs text-stone-600">Work is open-ended: tap DONE when the set is finished.</p>
             </>
           )}
           {s.mode === 'TIME' && <Row label="Work"><Stepper label="work time" value={s.workS ?? b.workS ?? 40} min={5} max={600} step={5} unit="s" onChange={(v) => onChange({ workS: v })} /></Row>}
@@ -309,13 +309,13 @@ function SlotEditor(props: {
           )}
           <Row label={s.restAfterS === undefined ? `Rest after (block: ${b.restBetweenExercisesS}s)` : 'Rest after this one'}>
             {s.restAfterS === undefined ? (
-              <button onClick={() => onChange({ restAfterS: b.restBetweenExercisesS })} className="min-h-11 px-3 rounded-xl bg-neutral-800 font-semibold">
+              <button onClick={() => onChange({ restAfterS: b.restBetweenExercisesS })} className="min-h-11 px-3 rounded-xl bg-stone-200 font-semibold">
                 Customise
               </button>
             ) : (
               <span className="flex items-center gap-1">
                 <Stepper label="rest after" value={s.restAfterS} min={0} max={600} step={5} unit="s" onChange={(v) => onChange({ restAfterS: v })} />
-                <button aria-label="Use block rest" onClick={() => onChange({ restAfterS: undefined })} className="min-h-11 px-2 text-xs text-neutral-400">
+                <button aria-label="Use block rest" onClick={() => onChange({ restAfterS: undefined })} className="min-h-11 px-2 text-xs text-stone-600">
                   Reset
                 </button>
               </span>
@@ -323,25 +323,25 @@ function SlotEditor(props: {
           </Row>
         </>
       ) : (
-        <p className="text-xs text-neutral-400">Tabata timing comes from the block settings.</p>
+        <p className="text-xs text-stone-600">Tabata timing comes from the block settings.</p>
       )}
 
       {loaded && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm text-neutral-300">Target weight</span>
+          <span className="text-sm text-stone-700">Target weight</span>
           {weights.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
-              <button aria-pressed={s.targetWeightKg === undefined} onClick={() => onChange({ targetWeightKg: undefined })} className={`min-h-11 px-3 rounded-xl text-sm font-semibold ${s.targetWeightKg === undefined ? 'bg-neutral-200 text-neutral-950' : 'border border-neutral-700'}`}>
+              <button aria-pressed={s.targetWeightKg === undefined} onClick={() => onChange({ targetWeightKg: undefined })} className={`min-h-11 px-3 rounded-xl text-sm font-semibold ${s.targetWeightKg === undefined ? 'bg-stone-900 text-white' : 'border border-stone-300'}`}>
                 Last time
               </button>
               {weights.map((w) => (
-                <button key={w} aria-pressed={s.targetWeightKg === w} onClick={() => onChange({ targetWeightKg: w })} className={`min-h-11 min-w-12 px-2 rounded-xl text-sm font-bold ${s.targetWeightKg === w ? 'bg-red-600 text-white' : 'border border-neutral-700'}`}>
+                <button key={w} aria-pressed={s.targetWeightKg === w} onClick={() => onChange({ targetWeightKg: w })} className={`min-h-11 min-w-12 px-2 rounded-xl text-sm font-bold ${s.targetWeightKg === w ? 'bg-coral text-coral-ink' : 'border border-stone-300'}`}>
                   {w}
                 </button>
               ))}
             </div>
           ) : (
-            <label className="flex items-center gap-2 text-sm text-neutral-400">
+            <label className="flex items-center gap-2 text-sm text-stone-600">
               <input
                 inputMode="decimal"
                 value={kgText}
@@ -351,7 +351,7 @@ function SlotEditor(props: {
                   const n = Number(e.target.value.replace(',', '.'))
                   onChange({ targetWeightKg: e.target.value.trim() && Number.isFinite(n) && n >= 0 ? n : undefined })
                 }}
-                className="w-28 min-h-11 rounded-xl border border-neutral-700 bg-neutral-950 px-3 text-base font-bold text-white"
+                className="w-28 min-h-11 rounded-xl border border-stone-300 bg-white px-3 text-base font-bold text-stone-950"
               />
               kg
             </label>
@@ -361,10 +361,10 @@ function SlotEditor(props: {
 
       {(props.canMoveUp || props.canMoveDown) && (
         <div className="grid grid-cols-2 gap-2">
-          <button disabled={!props.canMoveUp} onClick={() => props.onMoveBlock(-1)} className="min-h-11 rounded-xl bg-neutral-800 text-sm font-semibold disabled:opacity-30">
+          <button disabled={!props.canMoveUp} onClick={() => props.onMoveBlock(-1)} className="min-h-11 rounded-xl bg-stone-200 text-sm font-semibold disabled:opacity-30">
             ↑ To block above
           </button>
-          <button disabled={!props.canMoveDown} onClick={() => props.onMoveBlock(1)} className="min-h-11 rounded-xl bg-neutral-800 text-sm font-semibold disabled:opacity-30">
+          <button disabled={!props.canMoveDown} onClick={() => props.onMoveBlock(1)} className="min-h-11 rounded-xl bg-stone-200 text-sm font-semibold disabled:opacity-30">
             ↓ To block below
           </button>
         </div>

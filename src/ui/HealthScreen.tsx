@@ -60,7 +60,7 @@ export function HealthScreen() {
   return (
     <Screen title="Health">
       {active && (
-        <button onClick={() => nav('/health/session')} className="flex justify-between items-center min-h-16 px-4 rounded-2xl bg-white text-black font-bold">
+        <button onClick={() => nav('/health/session')} className="flex justify-between items-center min-h-16 px-4 rounded-2xl bg-stone-950 text-white font-bold">
           <span>{HEALTH_LABEL[active.type]} in progress</span>
           <span>Resume ›</span>
         </button>
@@ -79,20 +79,20 @@ export function HealthScreen() {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Recent</h2>
-        {sessions.filter((s) => !s.deleted).length === 0 && <p className="text-sm text-neutral-400">No sessions yet.</p>}
+        {sessions.filter((s) => !s.deleted).length === 0 && <p className="text-sm text-stone-600">No sessions yet.</p>}
         <ul className="flex flex-col gap-2">
           {sessions
             .filter((s) => !s.deleted)
             .slice(0, 12)
             .map((s) => (
-              <li key={s.id} className="flex items-center gap-3 p-3 rounded-2xl bg-neutral-900">
-                <span className={`w-2 self-stretch rounded-full ${s.type === 'SAUNA' ? 'bg-red-600' : 'bg-white'}`} />
+              <li key={s.id} className="flex items-center gap-3 p-3 rounded-2xl bg-white">
+                <span className={`w-2 self-stretch rounded-full ${s.type === 'SAUNA' ? 'bg-coral' : 'bg-white'}`} />
                 <span className="flex-1 flex flex-col">
                   <span className="font-semibold">
                     {HEALTH_LABEL[s.type]} · {mmss(s.duration_s)}
                     {s.temperature_c !== null ? ` · ${s.temperature_c}°C` : ''}
                   </span>
-                  <span className="text-xs text-neutral-400">
+                  <span className="text-xs text-stone-600">
                     {formatDateTime(s.started_at)}
                     {s.feel ? ` · ${s.feel === 'EASY' ? 'Easy' : s.feel === 'HARD' ? 'Hard' : 'OK'}` : ''}
                     {s.notes ? ` · ${s.notes}` : ''}
@@ -103,7 +103,7 @@ export function HealthScreen() {
                   onClick={() => {
                     if (confirm('Delete this session?')) void softDelete('health', s.id)
                   }}
-                  className="w-12 h-12 rounded-xl bg-neutral-800 text-red-300 text-xl font-bold"
+                  className="w-12 h-12 rounded-xl bg-stone-200 text-red-700 text-xl font-bold"
                 >
                   ×
                 </button>
@@ -112,8 +112,8 @@ export function HealthScreen() {
         </ul>
       </section>
 
-      <section className="p-4 rounded-2xl border border-neutral-800 text-sm text-neutral-400 leading-relaxed">
-        <strong className="text-neutral-200">Stay safe.</strong> Get out of the sauna or the cold if you feel dizzy, faint or unwell, and drink water after the sauna.
+      <section className="p-4 rounded-2xl border border-stone-200 text-sm text-stone-600 leading-relaxed">
+        <strong className="text-stone-800">Stay safe.</strong> Get out of the sauna or the cold if you feel dizzy, faint or unwell, and drink water after the sauna.
         In cold water, breathe slowly and steadily: never do breath holds or fast, forced breathing in the water. Avoid plunging alone where you can. If you have a heart
         condition or high blood pressure, check with your doctor before starting.
       </section>
@@ -123,9 +123,9 @@ export function HealthScreen() {
 
 function Total({ label, count, seconds }: { label: string; count: number; seconds: number }) {
   return (
-    <div className="flex flex-col p-3 rounded-2xl bg-neutral-900">
+    <div className="flex flex-col p-3 rounded-2xl bg-white">
       <span className="font-display text-2xl font-bold">{Math.round(seconds / 60)} min</span>
-      <span className="text-xs text-neutral-400">
+      <span className="text-xs text-stone-600">
         {label} · {count} session{count === 1 ? '' : 's'}
       </span>
     </div>
@@ -136,7 +136,7 @@ function TypeCard({ type, prefs, onChange, onStart, disabled }: { type: HealthTy
   const [tempText, setTempText] = useState(prefs.temperatureC?.toString() ?? '')
   const sauna = type === 'SAUNA'
   return (
-    <section aria-label={HEALTH_LABEL[type]} className={`flex flex-col gap-3 p-4 rounded-3xl border ${sauna ? 'border-red-900 bg-red-950/40' : 'border-neutral-700 bg-neutral-900'}`}>
+    <section aria-label={HEALTH_LABEL[type]} className={`flex flex-col gap-3 p-4 rounded-3xl border ${sauna ? 'border-coral-soft bg-coral-soft/50' : 'border-stone-300 bg-white'}`}>
       <h2 className="font-display text-2xl font-bold">{HEALTH_LABEL[type]}</h2>
       <div className="flex justify-between items-center gap-3 text-sm">
         <span>Target</span>
@@ -144,7 +144,7 @@ function TypeCard({ type, prefs, onChange, onStart, disabled }: { type: HealthTy
           label={`${HEALTH_LABEL[type]} target`}
           value={Math.round(prefs.targetS / (sauna ? 60 : 30)) * (sauna ? 1 : 0.5)}
           min={sauna ? 1 : 0.5}
-          max={sauna ? 60 : 15}
+          max={sauna ? 90 : 15}
           step={sauna ? 1 : 0.5}
           unit=" min"
           onChange={(v) => onChange({ targetS: Math.round(v * 60) })}
@@ -162,7 +162,7 @@ function TypeCard({ type, prefs, onChange, onStart, disabled }: { type: HealthTy
               const n = Number(e.target.value.replace(',', '.'))
               onChange({ temperatureC: e.target.value.trim() && Number.isFinite(n) ? n : null })
             }}
-            className="w-20 min-h-12 rounded-xl border border-neutral-700 bg-neutral-950 px-3 text-lg font-bold text-white text-center"
+            className="w-20 min-h-12 rounded-xl border border-stone-300 bg-white px-3 text-lg font-bold text-stone-950 text-center"
           />
           °C
         </span>
@@ -171,13 +171,13 @@ function TypeCard({ type, prefs, onChange, onStart, disabled }: { type: HealthTy
         <span className="text-sm">Breathing</span>
         <div className="flex flex-wrap gap-1.5">
           {PATTERNS.map((p) => (
-            <button key={p.id} aria-pressed={prefs.pattern === p.id} onClick={() => onChange({ pattern: p.id })} className={`min-h-11 px-3 rounded-full text-sm font-semibold ${prefs.pattern === p.id ? 'bg-neutral-200 text-neutral-950' : 'border border-neutral-700'}`}>
+            <button key={p.id} aria-pressed={prefs.pattern === p.id} onClick={() => onChange({ pattern: p.id })} className={`min-h-11 px-3 rounded-full text-sm font-semibold ${prefs.pattern === p.id ? 'bg-stone-900 text-white' : 'border border-stone-300'}`}>
               {p.name}
             </button>
           ))}
         </div>
       </div>
-      <button disabled={disabled} onClick={onStart} className={`min-h-16 rounded-2xl text-xl font-bold disabled:opacity-40 ${sauna ? 'bg-red-600 text-white' : 'bg-white text-black'}`}>
+      <button disabled={disabled} onClick={onStart} className={`min-h-16 rounded-2xl text-xl font-bold disabled:opacity-40 ${sauna ? 'bg-coral text-coral-ink' : 'bg-stone-950 text-white'}`}>
         Start {HEALTH_LABEL[type].toLowerCase()}
       </button>
     </section>

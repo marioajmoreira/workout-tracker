@@ -201,7 +201,7 @@ export function PlayerScreen() {
     [],
   )
 
-  if (!data) return <div className="p-6 text-neutral-400">Loading…</div>
+  if (!data) return <div className="p-6 text-stone-600">Loading…</div>
 
   if (summary)
     return (
@@ -212,7 +212,7 @@ export function PlayerScreen() {
           <Stat value={summary.volume.toLocaleString('en-GB')} label="kg volume" />
           <Stat value={String(summary.minutes)} label="minutes" />
         </div>
-        <button onClick={() => nav('/', { replace: true })} className="min-h-16 rounded-2xl bg-red-600 text-white text-xl font-bold">
+        <button onClick={() => nav('/', { replace: true })} className="min-h-16 rounded-2xl bg-coral text-coral-ink text-xl font-bold">
           Finish
         </button>
       </div>
@@ -221,15 +221,15 @@ export function PlayerScreen() {
   if (!active)
     return (
       <div className="min-h-dvh flex flex-col justify-center gap-6 p-6 max-w-xl mx-auto">
-        <p className="text-sm text-neutral-400">Ready</p>
+        <p className="text-sm text-stone-600">Ready</p>
         <h1 className="font-display text-3xl font-bold">{data.routine.name}</h1>
-        <p className="text-neutral-300">
+        <p className="text-stone-700">
           First: {data.exercises.get(phases[0]?.exerciseId)?.name}. Turn your volume up; cues play over your music.
         </p>
-        <button onClick={() => void begin()} className="min-h-24 rounded-3xl bg-red-600 text-white font-display text-4xl font-bold">
+        <button onClick={() => void begin()} className="min-h-24 rounded-3xl bg-coral text-coral-ink font-display text-4xl font-bold">
           START
         </button>
-        <button onClick={() => nav(-1)} className="min-h-14 rounded-2xl bg-neutral-900 font-semibold">
+        <button onClick={() => nav(-1)} className="min-h-14 rounded-2xl bg-white font-semibold">
           Back
         </button>
       </div>
@@ -245,8 +245,8 @@ export function PlayerScreen() {
   const nextWork = phases.slice(st.index + 1).find((x) => x.kind === 'WORK')
   const paused = st.pausedAt !== null
   const progress = p.durationS ? Math.min(100, (elapsedMs(st, now) / (p.durationS * 1000 + st.extraMs)) * 100) : 0
-  const look = p.kind === 'WORK' ? 'bg-red-600 text-white' : p.kind === 'REST' ? 'bg-white text-black' : 'bg-neutral-800 text-neutral-100'
-  const subtle = p.kind === 'PREP' ? 'bg-white/10' : p.kind === 'REST' ? 'bg-black/[0.07]' : 'bg-black/20'
+  const look = p.kind === 'WORK' ? 'bg-coral text-coral-ink' : p.kind === 'REST' ? 'bg-stone-950 text-white' : 'bg-stone-200 text-stone-950'
+  const subtle = p.kind === 'PREP' ? 'bg-black/[0.06]' : p.kind === 'REST' ? 'bg-white/10' : 'bg-black/10'
   const label = p.kind === 'WORK' ? 'WORK' : p.kind === 'REST' ? (p.restReason === 'block' ? 'NEXT BLOCK' : 'REST') : 'GET READY'
   const weightOf = (id: string, ph: Phase) => ph.targetWeightKg ?? data.last.get(id)?.weight ?? null
   const target = [weightOf(p.exerciseId, p) ? `${weightOf(p.exerciseId, p)} kg` : null, p.mode === 'REPS' && p.repMin ? `${p.repMin}–${p.repMax} reps` : p.mode === 'REPS_IN_TIME' && p.repMax ? `${p.repMax} reps` : null]
@@ -322,12 +322,12 @@ export function PlayerScreen() {
       {confirmEnd && (
         <Sheet>
           <h2 className="font-display text-2xl font-bold">End workout?</h2>
-          <p className="text-neutral-300">Sets you've logged are saved.</p>
+          <p className="text-stone-700">Sets you've logged are saved.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => setConfirmEnd(false)} className="min-h-16 rounded-2xl bg-neutral-800 font-bold">
+            <button onClick={() => setConfirmEnd(false)} className="min-h-16 rounded-2xl bg-stone-200 font-bold">
               Keep going
             </button>
-            <button onClick={() => void endNow()} className="min-h-16 rounded-2xl bg-red-600 text-white font-bold">
+            <button onClick={() => void endNow()} className="min-h-16 rounded-2xl bg-coral text-coral-ink font-bold">
               End & save
             </button>
           </div>
@@ -385,9 +385,9 @@ function ownedFor(data: Loaded, profile: 'Home' | 'Gym', exerciseId: string): nu
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col p-3 rounded-2xl bg-neutral-900">
+    <div className="flex flex-col p-3 rounded-2xl bg-white">
       <span className="font-display text-3xl font-bold">{value}</span>
-      <span className="text-xs text-neutral-400">{label}</span>
+      <span className="text-xs text-stone-600">{label}</span>
     </div>
   )
 }
@@ -395,7 +395,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 export function Sheet({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/50">
-      <div role="dialog" aria-modal="true" className="max-h-[92dvh] overflow-y-auto flex flex-col gap-4 p-5 pb-8 rounded-t-3xl bg-neutral-950 text-neutral-100 max-w-2xl w-full mx-auto">
+      <div role="dialog" aria-modal="true" className="max-h-[92dvh] overflow-y-auto flex flex-col gap-4 p-5 pb-8 rounded-t-3xl bg-stone-50 text-stone-950 max-w-2xl w-full mx-auto">
         {children}
       </div>
     </div>
@@ -409,7 +409,7 @@ function WeightPicker({ weights, value, onChange }: { weights: number[] | null; 
     return (
       <div className="grid grid-cols-6 gap-1.5">
         {weights.map((w) => (
-          <button key={w} aria-pressed={value === w} onClick={() => onChange(w)} className={`min-h-14 rounded-2xl text-lg font-bold ${value === w ? 'bg-red-600 text-white' : 'border border-neutral-700 bg-neutral-900'}`}>
+          <button key={w} aria-pressed={value === w} onClick={() => onChange(w)} className={`min-h-14 rounded-2xl text-lg font-bold ${value === w ? 'bg-coral text-coral-ink' : 'border border-stone-300 bg-white'}`}>
             {w}
           </button>
         ))}
@@ -421,14 +421,14 @@ function WeightPicker({ weights, value, onChange }: { weights: number[] | null; 
 function BigStepper({ label, value, onChange, step = 1, unit = '' }: { label: string; value: number; onChange: (v: number) => void; step?: number; unit?: string }) {
   return (
     <div className="grid grid-cols-[80px_1fr_80px] gap-2.5 items-center">
-      <button aria-label={`Less ${label}`} onClick={() => onChange(Math.max(0, Math.round((value - step) * 100) / 100))} className="min-h-18 rounded-2xl bg-neutral-800 text-4xl font-bold">
+      <button aria-label={`Less ${label}`} onClick={() => onChange(Math.max(0, Math.round((value - step) * 100) / 100))} className="min-h-18 rounded-2xl bg-stone-200 text-4xl font-bold">
         −
       </button>
       <span className="text-center font-display text-5xl font-bold tabular-nums">
         {value}
         <span className="text-xl">{unit}</span>
       </span>
-      <button aria-label={`More ${label}`} onClick={() => onChange(Math.round((value + step) * 100) / 100)} className="min-h-18 rounded-2xl bg-neutral-800 text-4xl font-bold">
+      <button aria-label={`More ${label}`} onClick={() => onChange(Math.round((value + step) * 100) / 100)} className="min-h-18 rounded-2xl bg-stone-200 text-4xl font-bold">
         +
       </button>
     </div>
@@ -436,16 +436,16 @@ function BigStepper({ label, value, onChange, step = 1, unit = '' }: { label: st
 }
 
 const FEELS: { v: Feel; label: string; on: string }[] = [
-  { v: 'EASY', label: 'Easy', on: 'bg-white text-black' },
-  { v: 'OK', label: 'OK', on: 'bg-neutral-500 text-white' },
-  { v: 'HARD', label: 'Hard', on: 'bg-red-600 text-white' },
+  { v: 'EASY', label: 'Easy', on: 'bg-stone-300 text-stone-950' },
+  { v: 'OK', label: 'OK', on: 'bg-stone-950 text-white' },
+  { v: 'HARD', label: 'Hard', on: 'bg-coral text-coral-ink' },
 ]
 
 export function FeelPicker({ value, onChange }: { value: Feel | null; onChange: (f: Feel) => void }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {FEELS.map((f) => (
-        <button key={f.v} aria-pressed={value === f.v} onClick={() => onChange(f.v)} className={`min-h-16 rounded-2xl text-lg font-bold ${value === f.v ? f.on : 'border border-neutral-700 bg-neutral-900'}`}>
+        <button key={f.v} aria-pressed={value === f.v} onClick={() => onChange(f.v)} className={`min-h-16 rounded-2xl text-lg font-bold ${value === f.v ? f.on : 'border border-stone-300 bg-white'}`}>
           {f.label}
         </button>
       ))}
@@ -477,35 +477,35 @@ function LogSetSheet(props: {
       <div className="flex justify-between items-start gap-3">
         <div className="flex flex-col">
           <h2 className="font-display text-2xl font-bold">{props.exercise?.name}</h2>
-          <span className="text-sm text-neutral-400">
+          <span className="text-sm text-stone-600">
             {last ? `Last time: ${last.weight ?? '—'} kg × ${last.reps ?? '—'} · ${new Date(last.date).toLocaleDateString('en-GB')}` : 'First time logging this'}
             {p.repMin ? ` · target ${p.repMin}–${p.repMax}` : ''}
           </span>
         </div>
-        {props.restLeft !== null && <span className="px-3 py-1.5 rounded-full bg-white text-black font-bold tabular-nums">Rest {props.restLeft}s</span>}
+        {props.restLeft !== null && <span className="px-3 py-1.5 rounded-full bg-stone-950 text-white font-bold tabular-nums">Rest {props.restLeft}s</span>}
       </div>
 
       {props.weights !== null && (
         <section className="flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-widest text-neutral-400">Weight{props.weights.length ? ' · your kit' : ''}</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-stone-600">Weight{props.weights.length ? ' · your kit' : ''}</span>
           <WeightPicker weights={props.weights} value={weight} onChange={setWeight} />
         </section>
       )}
       <section className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest text-neutral-400">Reps{p.mode === 'TIME' ? ' (optional)' : ''}</span>
+        <span className="text-xs font-semibold uppercase tracking-widest text-stone-600">Reps{p.mode === 'TIME' ? ' (optional)' : ''}</span>
         <BigStepper label="reps" value={reps} onChange={setReps} />
       </section>
       <section className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest text-neutral-400">How did it feel?</span>
+        <span className="text-xs font-semibold uppercase tracking-widest text-stone-600">How did it feel?</span>
         <FeelPicker value={feel} onChange={setFeel} />
         {!showRpe ? (
-          <button onClick={() => setShowRpe(true)} className="self-start min-h-11 text-sm text-neutral-400 underline">
+          <button onClick={() => setShowRpe(true)} className="self-start min-h-11 text-sm text-stone-600 underline">
             Add RPE (1–10)
           </button>
         ) : (
           <div className="grid grid-cols-5 gap-1.5">
             {[6, 7, 8, 9, 10].map((n) => (
-              <button key={n} aria-pressed={rpe === n} onClick={() => setRpe(rpe === n ? null : n)} className={`min-h-12 rounded-xl font-bold ${rpe === n ? 'bg-neutral-200 text-neutral-950' : 'border border-neutral-700'}`}>
+              <button key={n} aria-pressed={rpe === n} onClick={() => setRpe(rpe === n ? null : n)} className={`min-h-12 rounded-xl font-bold ${rpe === n ? 'bg-stone-900 text-white' : 'border border-stone-300'}`}>
                 {n}
               </button>
             ))}
@@ -513,7 +513,7 @@ function LogSetSheet(props: {
         )}
       </section>
       <div className="grid grid-cols-[1fr_2fr] gap-2">
-        <button onClick={props.onSkip} className="min-h-16 rounded-2xl bg-neutral-800 font-bold">
+        <button onClick={props.onSkip} className="min-h-16 rounded-2xl bg-stone-200 font-bold">
           Skip
         </button>
         <button
@@ -522,7 +522,7 @@ function LogSetSheet(props: {
             setBusy(true)
             await props.onSave({ weightKg: weight, reps: reps > 0 ? reps : null, feel, rpe })
           }}
-          className="min-h-16 rounded-2xl bg-red-600 text-white text-xl font-bold disabled:opacity-60"
+          className="min-h-16 rounded-2xl bg-coral text-coral-ink text-xl font-bold disabled:opacity-60"
         >
           Save
         </button>
@@ -550,7 +550,7 @@ function TabataLogSheet(props: {
   return (
     <Sheet>
       <h2 className="font-display text-2xl font-bold">Log the Tabata</h2>
-      <p className="text-sm text-neutral-400">Optional and quick: weight per exercise, reps per round.</p>
+      <p className="text-sm text-stone-600">Optional and quick: weight per exercise, reps per round.</p>
       {ids.map((id) => (
         <section key={id} className="flex flex-col gap-2">
           <span className="font-semibold">{props.exercises.get(id)?.name}</span>
@@ -560,15 +560,15 @@ function TabataLogSheet(props: {
       <ol className="flex flex-col gap-1.5">
         {props.phases.map((p, k) => (
           <li key={k} className="flex items-center gap-2">
-            <span className="w-16 text-sm text-neutral-400">
+            <span className="w-16 text-sm text-stone-600">
               {p.tabatasTotal > 1 ? `T${p.tabata} ` : ''}R{p.round}
             </span>
             <span className="flex-1 min-w-0 truncate text-sm">{props.exercises.get(p.exerciseId)?.name}</span>
-            <button aria-label={`Fewer reps round ${k + 1}`} onClick={() => setReps(reps.map((r, j) => (j === k ? Math.max(0, r - 1) : r)))} className="w-12 h-12 rounded-xl bg-neutral-800 text-2xl font-bold">
+            <button aria-label={`Fewer reps round ${k + 1}`} onClick={() => setReps(reps.map((r, j) => (j === k ? Math.max(0, r - 1) : r)))} className="w-12 h-12 rounded-xl bg-stone-200 text-2xl font-bold">
               −
             </button>
             <span className="w-10 text-center font-bold tabular-nums">{reps[k]}</span>
-            <button aria-label={`More reps round ${k + 1}`} onClick={() => setReps(reps.map((r, j) => (j === k ? r + 1 : r)))} className="w-12 h-12 rounded-xl bg-neutral-800 text-2xl font-bold">
+            <button aria-label={`More reps round ${k + 1}`} onClick={() => setReps(reps.map((r, j) => (j === k ? r + 1 : r)))} className="w-12 h-12 rounded-xl bg-stone-200 text-2xl font-bold">
               +
             </button>
           </li>
@@ -576,7 +576,7 @@ function TabataLogSheet(props: {
       </ol>
       <FeelPicker value={feel} onChange={setFeel} />
       <div className="grid grid-cols-[1fr_2fr] gap-2">
-        <button onClick={props.onSkip} className="min-h-16 rounded-2xl bg-neutral-800 font-bold">
+        <button onClick={props.onSkip} className="min-h-16 rounded-2xl bg-stone-200 font-bold">
           Skip
         </button>
         <button
@@ -585,7 +585,7 @@ function TabataLogSheet(props: {
             setBusy(true)
             await props.onSave(props.phases.map((p, k) => ({ weightKg: weights[p.exerciseId] ?? null, reps: reps[k] > 0 ? reps[k] : null, feel })))
           }}
-          className="min-h-16 rounded-2xl bg-red-600 text-white text-xl font-bold disabled:opacity-60"
+          className="min-h-16 rounded-2xl bg-coral text-coral-ink text-xl font-bold disabled:opacity-60"
         >
           Save
         </button>

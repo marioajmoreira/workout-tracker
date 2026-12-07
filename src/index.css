@@ -1,14 +1,18 @@
 @import 'tailwindcss';
 
 @theme {
+  --color-coral: #ff5a36;
+  --color-coral-ink: #1c0a05;
+  --color-coral-deep: #b83216;
+  --color-coral-soft: #fed7cc;
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
 }
 
 html,
 body {
-  background: #0a0a0a;
-  color: #f5f5f5;
+  background: #f5f5f4;
+  color: #0c0a09;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
