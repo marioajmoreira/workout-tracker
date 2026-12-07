@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { seedIfEmpty } from './data/repo'
 import { DraftProvider } from './ui/common'
+import { CombineScreen } from './ui/CombineScreen'
 import { EquipmentScreen } from './ui/EquipmentScreen'
 import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="/" element={<HomeScreen />} />
           <Route path="/library" element={<LibraryScreen />} />
           <Route path="/playlist" element={<PlaylistScreen />} />
+          <Route path="/exercise/combine" element={<CombineScreen />} />
           <Route path="/exercise/new" element={<ExerciseEditScreen />} />
           <Route path="/exercise/:id/edit" element={<ExerciseEditScreen />} />
           <Route path="/exercise/:id" element={<ExerciseScreen />} />

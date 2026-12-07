@@ -43,11 +43,16 @@ export function LibraryScreen() {
 
   return (
     <Screen
-      title={`Exercises · ${profile}`}
+      title={profile}
       right={
-        <Link to="/exercise/new" className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm font-semibold text-orange-300">
-          + New
-        </Link>
+        <span className="flex gap-1.5">
+          <Link to="/exercise/combine" className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm font-semibold text-orange-300">
+            Combine
+          </Link>
+          <Link to="/exercise/new" className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm font-semibold text-orange-300">
+            + New
+          </Link>
+        </span>
       }
     >
       <label className="flex flex-col gap-1 text-xs text-slate-400">

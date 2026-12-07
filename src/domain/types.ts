@@ -67,6 +67,8 @@ export interface Exercise extends SyncFields {
   form_cues: string
   /** Exercise ids. */
   substitutes: string[]
+  /** For a combined exercise (e.g. goblet squat + press): the ids it was built from, in order. Empty otherwise. */
+  components: string[]
 }
 
 export interface Slot {

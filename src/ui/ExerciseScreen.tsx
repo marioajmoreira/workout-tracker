@@ -30,7 +30,7 @@ export function ExerciseScreen() {
 
       <section className="flex flex-col gap-1.5">
         <h2 className="font-semibold">Form cues</h2>
-        <p className="text-slate-300 leading-relaxed">{ex.form_cues}</p>
+        <p className="text-slate-300 leading-relaxed whitespace-pre-line">{ex.form_cues}</p>
       </section>
 
       {subs.length > 0 && (
@@ -46,12 +46,17 @@ export function ExerciseScreen() {
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      {ex.components?.length > 0 && <Components ids={ex.components} />}
+
+      <div className="grid grid-cols-3 gap-2">
         <Link to={`/exercise/${ex.id}/edit`} className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
           Edit
         </Link>
         <Link to={`/exercise/new?from=${ex.id}`} className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
-          Make a variation
+          Variation
+        </Link>
+        <Link to={`/exercise/combine?a=${ex.id}`} className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
+          Combine
         </Link>
       </div>
 
@@ -60,5 +65,28 @@ export function ExerciseScreen() {
         {!ex.track_1rm && ' Estimated 1RM is not tracked for this exercise.'}
       </section>
     </Screen>
+  )
+}
+
+function Components({ ids }: { ids: string[] }) {
+  const parts = useLiveQuery(() => db.exercises.bulkGet(ids), [ids.join()]) ?? []
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h2 className="font-semibold">Combined from</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        {parts.map((p, i) => (
+          <span key={ids[i]} className="flex items-center gap-2">
+            {i > 0 && <span className="text-slate-500">→</span>}
+            {p ? (
+              <Link to={`/exercise/${p.id}`} className="min-h-11 px-3.5 flex items-center rounded-full bg-slate-900 text-sm">
+                {p.name}
+              </Link>
+            ) : (
+              <span className="text-sm text-slate-500">removed exercise</span>
+            )}
+          </span>
+        ))}
+      </div>
+    </section>
   )
 }

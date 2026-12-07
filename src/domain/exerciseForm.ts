@@ -10,6 +10,7 @@ export interface ExerciseForm {
   track_1rm: boolean
   form_cues: string
   substitutes: string[]
+  components: string[]
 }
 
 export const blankForm = (): ExerciseForm => ({
@@ -22,6 +23,7 @@ export const blankForm = (): ExerciseForm => ({
   track_1rm: true,
   form_cues: '',
   substitutes: [],
+  components: [],
 })
 
 export function formFromExercise(e: Exercise, copy = false): ExerciseForm {
@@ -36,6 +38,7 @@ export function formFromExercise(e: Exercise, copy = false): ExerciseForm {
     form_cues: e.form_cues,
     // A variation's natural substitute is the exercise it came from.
     substitutes: copy ? [e.id, ...e.substitutes.filter((s) => s !== e.id)] : [...e.substitutes],
+    components: [...(e.components ?? [])],
   }
 }
 
@@ -68,5 +71,39 @@ export function formToRecord(f: ExerciseForm, id: string): Omit<Exercise, 'updat
     track_1rm: f.track_1rm,
     form_cues: f.form_cues.trim(),
     substitutes: f.substitutes.filter((s) => s !== id),
+    components: f.components.filter((s) => s !== id),
+  }
+}
+
+const unique = <T,>(xs: T[]) => [...new Set(xs)]
+
+/** Shortens "Kettlebell goblet squat" + "Kettlebell press" to "Kettlebell goblet squat to press". */
+export function combinedName(a: string, b: string): string {
+  const [fa, ...ra] = a.split(' ')
+  const [fb, ...rb] = b.split(' ')
+  if (fa && fa === fb && ra.length && rb.length) return `${fa} ${ra.join(' ')} to ${rb.join(' ')}`
+  return `${a} to ${b}`
+}
+
+/**
+ * Merges two exercises into one compound movement, e.g. goblet squat + press, halo + Russian twist.
+ * Muscles are the union (a muscle that is primary in either stays primary). It never tracks 1RM:
+ * the weight in a combo is limited by its weakest part, so an estimated max means nothing.
+ */
+export function combine(a: Exercise, b: Exercise): ExerciseForm {
+  const primary = unique([...a.primary_muscles, ...b.primary_muscles])
+  const secondary = unique([...a.secondary_muscles, ...b.secondary_muscles]).filter((m) => !primary.includes(m))
+  const equipment_type: EquipmentType = a.equipment_type === 'bodyweight' ? b.equipment_type : a.equipment_type
+  return {
+    name: combinedName(a.name, b.name),
+    equipment_type,
+    primary,
+    secondary,
+    default_mode: a.default_mode === 'TIME' && b.default_mode === 'TIME' ? 'TIME' : 'REPS',
+    implements: Math.max(a.implements, b.implements) as 1 | 2,
+    track_1rm: false,
+    form_cues: [a.form_cues && `${a.name}: ${a.form_cues}`, b.form_cues && `Then ${b.name.toLowerCase()}: ${b.form_cues}`].filter(Boolean).join('\n'),
+    substitutes: [],
+    components: [a.id, b.id],
   }
 }

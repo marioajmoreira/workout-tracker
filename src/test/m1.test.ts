@@ -194,9 +194,54 @@ describe('custom exercises', async () => {
     await seedIfEmpty(d)
     const f = { ...formFromExercise(halo, true), name: 'Kettlebell halo with twist', primary: [...halo.primary_muscles, 'obliques' as const] }
     const rec = await save<Exercise>('exercises', formToRecord(f, 'custom-1') as Exercise, d)
-    const lib = filterExercises(await d.exercises.toArray(), { equipment: SEED_EQUIPMENT, profile: 'Home', query: 'twist' })
+    const lib = filterExercises(await d.exercises.toArray(), { equipment: SEED_EQUIPMENT, profile: 'Home', query: 'with twist' })
     expect(lib.map((e) => e.id)).toEqual([rec.id])
     expect(rec.substitutes).toEqual([halo.id])
     expect(await d.outbox.count()).toBe(1)
+  })
+})
+
+describe('combined exercises', async () => {
+  const { combine, combinedName } = await import('../domain/exerciseForm')
+  const find = (n: string) => SEED_EXERCISES.find((e) => e.name === n)!
+
+  it('merges goblet squat + press into one compound move', () => {
+    const f = combine(find('Kettlebell goblet squat'), find('Kettlebell press'))
+    expect(f.name).toBe('Kettlebell goblet squat to press')
+    expect(f.primary).toEqual(['quads', 'glutes', 'front_delts', 'triceps'])
+    expect(f.secondary).not.toContain('quads')
+    expect(f.track_1rm).toBe(false)
+    expect(f.components).toEqual([find('Kettlebell goblet squat').id, find('Kettlebell press').id])
+    expect(f.equipment_type).toBe('kettlebell')
+  })
+
+  it('merges halo + Russian twist with obliques as primary', () => {
+    const f = combine(find('Kettlebell halo'), find('Kettlebell Russian twist'))
+    expect(f.name).toBe('Kettlebell halo to Russian twist')
+    expect(f.primary).toEqual(expect.arrayContaining(['front_delts', 'side_delts', 'obliques', 'abs']))
+    // abs is secondary on the halo but primary on the twist: primary wins, no duplicates.
+    expect(f.secondary).not.toContain('abs')
+  })
+
+  it('a bodyweight part takes the loaded part’s equipment, and two-handed wins', () => {
+    const f = combine(find('Push-up'), find('Dumbbell row'))
+    expect(f.equipment_type).toBe('dumbbell')
+    expect(combine(find('Kettlebell swing'), find('Double kettlebell front squat')).implements).toBe(2)
+  })
+
+  it('names unrelated exercises in full', () => {
+    expect(combinedName('Push-up', 'Plank')).toBe('Push-up to Plank')
+  })
+
+  it('an app update adds new seed exercises to an existing device without touching edits', async () => {
+    const d = new WorkoutDB(`test-${Math.random()}`)
+    await seedIfEmpty(d)
+    const twist = find('Kettlebell Russian twist')
+    await d.exercises.delete(twist.id) // simulate a device seeded before the twist existed
+    const swing = find('Kettlebell swing')
+    await d.exercises.put({ ...swing, form_cues: 'my own cue', updated_at: '2026-12-01T00:00:00.000Z' })
+    expect(await seedIfEmpty(d)).toBe(true)
+    expect(await d.exercises.get(twist.id)).toBeTruthy()
+    expect((await d.exercises.get(swing.id))?.form_cues).toBe('my own cue')
   })
 })

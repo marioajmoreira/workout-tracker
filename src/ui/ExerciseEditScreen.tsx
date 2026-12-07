@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../data/db'
 import { save, softDelete } from '../data/repo'
 import { blankForm, cycleMuscle, formFromExercise, formToRecord, validate, type ExerciseForm } from '../domain/exerciseForm'
@@ -27,14 +27,17 @@ export function ExerciseEditScreen() {
   const editing = Boolean(id)
   const all = useLiveQuery(() => db.exercises.toArray(), [])
   const nav = useNavigate()
+  const location = useLocation()
+  const prefilled = (location.state as { form?: ExerciseForm } | null)?.form
   const [form, setForm] = useState<ExerciseForm | null>(null)
   const [errors, setErrors] = useState<string[]>([])
 
   useEffect(() => {
     if (!all || form) return
+    if (prefilled && !editing) return setForm(prefilled)
     const source = all.find((e) => e.id === (id ?? fromId))
     setForm(source ? formFromExercise(source, !editing) : blankForm())
-  }, [all, form, id, fromId, editing])
+  }, [all, form, id, fromId, editing, prefilled])
 
   if (!all || !form) return <Screen title="Exercise"><p className="text-slate-400">Loading…</p></Screen>
   const set = (patch: Partial<ExerciseForm>) => setForm({ ...form, ...patch })
@@ -130,8 +133,14 @@ export function ExerciseEditScreen() {
 
       <label className="flex flex-col gap-1 text-xs text-slate-400">
         Form cues
-        <textarea value={form.form_cues} onChange={(e) => set({ form_cues: e.target.value })} rows={3} placeholder="Short reminders you want to see mid-workout" className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-base text-white" />
+        <textarea value={form.form_cues} onChange={(e) => set({ form_cues: e.target.value })} rows={form.components.length ? 5 : 3} placeholder="Short reminders you want to see mid-workout" className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-base text-white" />
       </label>
+
+      {form.components.length > 0 && (
+        <p className="text-sm text-slate-400">
+          Combined from: {form.components.map((c) => all.find((e) => e.id === c)?.name ?? 'removed exercise').join(' → ')}
+        </p>
+      )}
 
       {errors.length > 0 && (
         <ul role="alert" className="p-3 rounded-xl bg-red-950/60 border border-red-900 text-sm text-red-200">

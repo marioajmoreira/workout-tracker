@@ -58,6 +58,7 @@ const SPECS: ExSpec[] = [
   { key: 'kb-deadlift', name: 'Kettlebell deadlift', eq: 'kettlebell', p: ['glutes', 'hamstrings'], s: ['lower_back', 'quads', 'forearms'], cues: 'Bell between the feet. Push hips back, shins near vertical, lats tight. Stand tall, no lean back.', subs: ['db-rdl'] },
   { key: 'kb-lunge', name: 'Kettlebell reverse lunge', eq: 'kettlebell', p: ['quads', 'glutes'], s: ['adductors', 'hamstrings', 'abs'], cues: 'Step back softly, back knee kisses the floor. Front heel drives you up. Torso upright.', subs: ['db-split-squat'] },
   { key: 'kb-windmill', name: 'Kettlebell windmill', eq: 'kettlebell', p: ['obliques'], s: ['front_delts', 'hamstrings', 'glutes'], oneRm: false, cues: 'Bell locked overhead, eyes on it. Push hip out, slide the free hand down the leg. Slow.' },
+  { key: 'kb-russian-twist', name: 'Kettlebell Russian twist', eq: 'kettlebell', p: ['obliques', 'abs'], s: ['front_delts'], oneRm: false, cues: 'Sit tall, lean back slightly, feet down or up. Rotate the ribs, not just the arms; tap the bell beside each hip.' },
   { key: 'kb-halo', name: 'Kettlebell halo', eq: 'kettlebell', p: ['front_delts', 'side_delts'], s: ['triceps', 'abs', 'traps'], oneRm: false, cues: 'Hold by the horns. Circle close around the head, ribs down, no arching.' },
   { key: 'kb-high-pull', name: 'Kettlebell high pull', eq: 'kettlebell', p: ['traps', 'glutes'], s: ['rear_delts', 'hamstrings', 'biceps'], oneRm: false, cues: 'Swing, then pull the elbow high and back at the top. Bell travels close to the body.' },
   { key: 'kb-double-front-squat', name: 'Double kettlebell front squat', eq: 'kettlebell', p: ['quads', 'glutes'], s: ['abs', 'upper_back', 'adductors'], impl: 2, cues: 'Bells in rack, elbows tight. Brace hard, sit down between the heels, drive up.', subs: ['kb-goblet-squat'] },
@@ -111,6 +112,7 @@ export const SEED_EXERCISES: Exercise[] = SPECS.map((s) => ({
   track_1rm: s.oneRm ?? true,
   form_cues: s.cues,
   substitutes: (s.subs ?? []).map(exId),
+  components: [],
 }))
 
 // ---------- Routines ----------
