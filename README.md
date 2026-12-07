@@ -1,60 +1,126 @@
 # Workout Tracker
 
 Personal kettlebell / dumbbell / gym workout tracker. Installable PWA (React + TypeScript + Vite),
-works offline, stores data in IndexedDB and (from milestone 2) syncs to a Google Sheet in my own Drive.
+works offline, keeps a working copy in IndexedDB and syncs to a Google Sheet in my own Drive.
+
+Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: black, white and red.
 
 ## Status
 
 | Milestone | Scope | State |
 |---|---|---|
-| 1 | Data model, seed data, exercise library with muscle map, playlist builder, equipment editor, custom and combined exercises | ✅ |
+| 1 | Data model, seed data, exercise library, muscle map, playlists, equipment | ✅ |
 | 2 | Google sign-in, Sheet creation/discovery, sync engine, sync status | ✅ |
-| 3 | Routine builder (blocks, modes, per-exercise settings) | ✅ |
-| 4 | Workout player, Interval + Tabata timers, voice/beep cues | ✅ |
-| 5 | Set logging, last time, PRs, history, charts, progression | |
-| 6 | Dashboard, PWA install polish, Google Cloud guide | |
+| 3 | Routine builder (blocks, modes, timer method per block) | ✅ |
+| 4 | Workout player, Interval + Tabata timers, cues, set logging during rest | ✅ |
+| 5 | History, PRs, estimated 1RM, charts, progression hints | planned |
+| 6 | Weekly dashboard, muscle heatmap, PWA polish | planned |
+
+## Features by milestone
+
+### Milestone 1: library, playlists and kit
+- **Exercise library** of 44 seeded exercises (kettlebell, dumbbell, Olympic bar, bodyweight, gym machines and cables),
+  each with primary and secondary muscles and short form cues.
+- **Search** by name or muscle ("glutes", "press") and **filter** by equipment type.
+- **Home / Gym profiles**: the library only shows what the active profile's kit allows
+  (e.g. dumbbell-pair exercises are hidden at home while only one dumbbell is owned).
+- **Body map**: original front and back SVG with 18 regions; primary muscles bright red, secondary dark red.
+- **Custom exercises**: create from blank, edit any exercise (seeded ones too), remove from the library.
+  Muscles are set by tapping the body map or chips (once = primary, twice = secondary, three times = clear).
+- **Variations**: copy an exercise as a starting point; the original becomes its substitute.
+- **Combined exercises**: merge two movements into one (e.g. goblet squat → press, halo → Russian twist).
+  Muscles are merged, cues joined in order, 1RM tracking off, parts kept as "Combined from".
+- **Equipment editor** per profile: add/remove bells, dumbbells, bars, plates, machines; weight of one implement and quantity.
+- **Playlists** built from the library with **+**; seed playlists: a 5-exercise kettlebell circuit and a Tabata finisher.
+- **JSON backup** export.
+
+### Milestone 2: Google Sheet sync
+- **Connect Google Drive** with the least-privileged `drive.file` scope; the app sees only files it created.
+- First device **creates** the "Workout Tracker" Sheet (6 tabs, bold frozen headers, en-GB, Europe/London);
+  other devices **find** it instead of creating a duplicate.
+- **Offline first**: every change is saved on the device and queued in an outbox.
+- **Sync** (pull then push) on app open, when back online, when the app returns to the front, a few seconds after a change,
+  at the end of a workout and from **Sync now**; never while a timer is running.
+- **Last-write-wins** per record on `updated_at`; **soft deletes** (`deleted = TRUE`); **idempotent push** (no duplicate rows on retry).
+- **Hand edits in the Sheet are picked up** without touching `updated_at`; unreadable rows are reported and repaired.
+- **Sync status** in the header: Synced · hh:mm / N pending / Offline / Tap to sync / Sync error.
+- Dates in the Sheet are real dates displayed as dd/mm/yyyy hh:mm.
+
+### Milestone 3: routine builder
+- A playlist is a list of **blocks**; each block has its own **timer method** (Interval or Tabata) and name.
+- **Interval block**: rounds, rest between exercises, rest between rounds, default work time.
+- **Tabata block**: work, rest, rounds, number of Tabatas, rest between Tabatas, rotate exercises or repeat one.
+- Per exercise: **mode** (Reps with a rep range, Time, Reps in time), **target weight** snapping to owned kit
+  (free entry at the gym), optional **rest override**, move to the block above/below.
+- **Reorder** blocks and exercises (up/down), duplicate and delete blocks.
+- **Duration estimate** per block and per playlist; muscle coverage; validation before saving.
+- Library **+** adds to the chosen block.
+
+### Milestone 4: workout player
+- **Full-screen player**: huge countdown, red for work, white for rest, current and next exercise,
+  target weight and reps, last time, block and round x/y; tablet landscape uses two columns.
+- **Interval**: Reps work is open-ended until **DONE**; Time work counts down; Reps-in-time counts down and can end early.
+- **Tabata**: rotate or repeat exercises, several Tabatas with rest between; 60 s rest between blocks.
+- **Controls**: Pause/Resume, Skip, +10 s (rest), End & save; buttons at least 60 px.
+- **Cues**: "Get ready" + 3-2-1 beeps, Go; voice every 5 s from 30 s; every second below 10 s with beeps on 3-2-1;
+  "Halfway" on phases over 45 s; next exercise and its weight announced during rest; vibration on phase changes.
+- **No drift**: time is computed from timestamps; after the phone sleeps it lands on the exact phase without replaying missed cues.
+- **Screen wake lock** while a workout runs (re-acquired when the app returns).
+- **Logging during rest**: weight (owned bells, or ±2.5 kg at the gym), reps (prefilled from last time),
+  **Easy / OK / Hard**, optional RPE. With no rest after a set, the clock holds until the set is logged or skipped.
+- **Tabata log** at the end of the block: weight per exercise, reps per round.
+- Every set records planned vs actual reps, weight, duration, feel, RPE, round, set number, device.
+- **Summary** at the end (sets, volume, minutes); a workout in progress survives the app being closed (**Resume** on Home).
+
+### Milestone 5 (planned): performance
+- Per exercise: history table, PRs (heaviest weight, most reps at a weight, best Epley 1RM, best session volume), chart over time.
+- Double-progression hint using the rep range and Easy/OK/Hard (suggest the next owned bell, or more reps when the jump is too big).
+
+### Milestone 6 (planned): dashboard and polish
+- Weekly dashboard: sessions, volume (kg × reps), sets per muscle, body-map heatmap.
+- PWA install polish and a final deployment/setup guide.
+
+## Settings
+
+| Where | Setting | Default | Range / options | Scope |
+|---|---|---|---|---|
+| Home | Equipment profile | Home | Home, Gym | This device |
+| Settings → Google Drive | Connect / Disconnect | Not connected | | This device |
+| Settings → Google Drive | Sync now / Reconnect & sync | | action | This device |
+| Settings → Google Drive | Open the Sheet | | action | |
+| Settings | Device name (recorded on every set) | Phone / Tablet (detected) | free text | This device |
+| Settings → Workout cues | Voice cues | On | on/off | Synced |
+| Settings → Workout cues | Beeps | On | on/off | Synced |
+| Settings → Workout cues | Vibration | On | on/off | Synced |
+| Settings → Workout cues | Halfway cue (phases over 45 s) | On | on/off | Synced |
+| Settings → Workout cues | Every 5 seconds from | 30 s | 10–60 s, step 5 | Synced |
+| Settings → Workout cues | Every second below | 10 s | 4–15 s | Synced |
+| Settings → Workout cues | Test sound | | action | |
+| Settings → Equipment | Kit per profile (type, weight of one, quantity) | Mario's home kit; gym types | | Synced |
+| Settings | Export backup (JSON) | | action | |
+| Playlist editor | Block and exercise settings (see Milestone 3) | | | Synced (per playlist) |
+
+Synced settings live in the Sheet's **Settings** tab (cue settings as one JSON value under the key `cues`).
+
+**Fixed for now** (not yet in Settings): get-ready countdown 5 s; rest between blocks 60 s; duration estimate assumes 3 s per rep;
+new Interval block 3 rounds / 30 s between exercises / 90 s between rounds / 40 s work; new Tabata block 20 s / 10 s × 8, 60 s between Tabatas.
+
+**Build configuration** (not in the app): `VITE_GOOGLE_CLIENT_ID` (GitHub Actions repository variable), `BASE_PATH` (set by the deploy workflow).
 
 ## Security
 
 - No secrets in this repo. `.env*` files are git-ignored.
-- Google sign-in (milestone 2) uses Google Identity Services in the browser with the `drive.file` scope only:
+- Google sign-in uses Google Identity Services in the browser with the `drive.file` scope only:
   the app can see only files it created, never the rest of Drive. No passwords pass through the app.
-  Access tokens are held in memory, never in localStorage.
+  Access tokens are held in memory only, never in localStorage or IndexedDB.
 - The OAuth client ID is a GitHub Actions **variable** (`VITE_GOOGLE_CLIENT_ID`), not committed.
-  It is not a secret; protection comes from authorised origins and the OAuth test-user list.
+  It is not a secret; protection comes from the authorised origin and the OAuth test-user list.
 - Production builds ship a strict Content Security Policy: scripts only from this site and Google's sign-in script.
-- Fonts are self-hosted; no third-party trackers or CDNs.
+- Fonts are self-hosted; no third-party trackers or CDNs. The deploy workflow has least-privilege permissions.
 
-## Develop
+## Google Sheet
 
-```bash
-npm ci
-npm test         # unit tests
-npm run dev      # http://localhost:5173
-npm run build    # production build into dist/
-```
-
-## Deploy
-
-Every push to `main` runs the tests, builds, and publishes to GitHub Pages
-(`https://<user>.github.io/workout-tracker/`). One-off setup: repo Settings → Pages → Source: **GitHub Actions**.
-
-## Data rules
-
-- All ids are UUIDs generated on the device; timestamps are ISO 8601; weights are kg.
-- `weight_kg` is the weight of ONE implement; exercises with `implements = 2` count double for volume.
-- Seed data uses fixed ids and an old timestamp so a second device never duplicates it.
-- Dates display as dd/mm/yyyy everywhere.
-
-## Google Sheet sync
-
-- The Sheet "Workout Tracker" is created by the first device that connects; other devices find it
-  (Drive search on an app property, limited to files this app created).
 - Tabs: Equipment, Exercises, Routines, Sessions, Sets, Settings. Row 1 is the header; one record per row.
-- Sync order: pull (merge, last-write-wins on `updated_at` per id), then push the outbox.
-  Push re-reads the id column first, so retries never create duplicate rows.
-- Sync runs on app open, when the connection returns, when the app comes back to the foreground,
-  a few seconds after a change, and from **Sync now**. Never while a timer phase is running.
 - The Google token is kept in memory only, so after the app is closed the header shows **Tap to sync**:
   one tap re-authorises (no password, the Google window closes by itself).
 
@@ -76,17 +142,29 @@ put it back); muscles are a comma list such as `glutes, upper back`; weights acc
 dates can be typed as `07/12/2026 18:30`. A row the app cannot read is skipped and listed in Settings,
 and if the device has a good copy it is written back over the broken row.
 
-## Workout player
+## Data rules
 
-- Remaining time is always computed from timestamps (`Date.now`), never by counting ticks: no drift,
-  and after the app was in the background it resumes exactly on schedule (several phases at once if needed),
-  without replaying missed cues.
-- Cues (configurable in Settings): "Get ready" + 3-2-1 beeps, then GO; voice every 5 s from 30 s;
-  every second below 10 s with beeps on 3-2-1; "Halfway" on phases over 45 s; during rest the next
-  exercise and its weight are announced.
-- Reps mode: work is open-ended until DONE; the log sheet opens over the rest countdown (weight and reps
-  prefilled from last time). With no rest after a set, the clock holds until the sheet is closed.
-- Tabata: end-of-block sheet for weight per exercise and reps per round (optional).
-- Screen wake lock while a workout runs, re-acquired when the app returns to the front.
-- No network calls while a workout runs; the outbox is pushed when it ends.
-- A workout in progress is saved on the device, so it can be resumed if the app is closed.
+- All ids are UUIDs generated on the device; timestamps are ISO 8601; weights are kg.
+- `weight_kg` is the weight of ONE implement; exercises with `implements = 2` count double for volume.
+- Seed data uses fixed ids and an old timestamp so a second device never duplicates it.
+- Dates display as dd/mm/yyyy everywhere.
+
+## Develop
+
+```bash
+npm ci
+npm test         # unit tests
+npm run dev      # http://localhost:5173
+npm run build    # production build into dist/
+```
+
+## Deploy
+
+Every push to `main` runs the tests, builds, and publishes to GitHub Pages.
+One-off setup: repo Settings → Pages → Source: **GitHub Actions**.
+
+## Known limits
+
+- Spoken cues use Android's text-to-speech, which may briefly lower music volume; beeps mix over music.
+- If the screen is locked or another app is in front, Chrome pauses the app: no cues until you return
+  (the player then resumes on the correct phase). The app keeps the screen on to avoid this.

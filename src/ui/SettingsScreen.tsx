@@ -43,10 +43,10 @@ export function SettingsScreen() {
       <DeviceName />
 
       <div className="grid grid-cols-2 gap-2">
-        <Link to="/equipment" className="min-h-14 grid place-items-center rounded-2xl bg-slate-900 font-semibold">
+        <Link to="/equipment" className="min-h-14 grid place-items-center rounded-2xl bg-neutral-900 font-semibold">
           Equipment
         </Link>
-        <button onClick={exportJson} className="min-h-14 rounded-2xl bg-slate-900 font-semibold">
+        <button onClick={exportJson} className="min-h-14 rounded-2xl bg-neutral-900 font-semibold">
           Export backup (JSON)
         </button>
       </div>
@@ -54,7 +54,7 @@ export function SettingsScreen() {
       <CueSettingsSection />
 
       {counts && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-neutral-500">
           {counts.exercises} exercises · {counts.equipment} pieces of kit · {counts.routines} playlists
           {seeded ? ` · set up ${formatDateTime(String(seeded.value))}` : ''}
         </p>
@@ -70,24 +70,24 @@ function GoogleSection({ pending }: { pending: number }) {
   const last = useLiveQuery(() => db.kv.get('lastSync'), [])?.value as string | undefined
 
   return (
-    <section aria-label="Google Drive" className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-900">
+    <section aria-label="Google Drive" className="flex flex-col gap-3 p-4 rounded-2xl bg-neutral-900">
       <div className="flex justify-between items-center gap-3">
         <span className="flex flex-col">
           <span className="font-semibold">Google Drive</span>
-          <span className="text-xs text-slate-400">Sheet "Workout Tracker" · this app can only see files it created</span>
+          <span className="text-xs text-neutral-400">Sheet "Workout Tracker" · this app can only see files it created</span>
         </span>
-        <span className={`text-sm font-semibold ${connected ? 'text-green-300' : 'text-slate-400'}`}>{connected ? 'Connected' : 'Not connected'}</span>
+        <span className={`text-sm font-semibold ${connected ? 'text-green-300' : 'text-neutral-400'}`}>{connected ? 'Connected' : 'Not connected'}</span>
       </div>
 
       {!CLIENT_ID && <p className="text-sm text-amber-200">This build has no Google client ID yet. Add the VITE_GOOGLE_CLIENT_ID repository variable and redeploy.</p>}
 
       {connected ? (
         <>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-neutral-400">
             {last ? `Last sync ${formatDateTime(last)}` : 'Not synced yet'} · {pending} pending
           </p>
           {lastReport && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500">
               Last run: {lastReport.pulled} updated here, {lastReport.pushed} sent
               {lastReport.handEdits ? `, ${lastReport.handEdits} Sheet edits picked up` : ''}
               {lastReport.created ? ' · Sheet created' : ''}
@@ -100,29 +100,29 @@ function GoogleSection({ pending }: { pending: number }) {
           )}
           {phase === 'error' && <p role="alert" className="text-sm text-red-300">{error}</p>}
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => void syncNow(true)} disabled={phase === 'syncing'} className="min-h-12 rounded-xl bg-orange-500 text-orange-950 font-bold disabled:opacity-50">
+            <button onClick={() => void syncNow(true)} disabled={phase === 'syncing'} className="min-h-12 rounded-xl bg-red-600 text-white font-bold disabled:opacity-50">
               {phase === 'syncing' ? 'Syncing…' : phase === 'needs-auth' ? 'Reconnect & sync' : 'Sync now'}
             </button>
             <button
               onClick={() => {
                 if (confirm('Disconnect Google? Your data stays on this device and in the Sheet; syncing stops until you reconnect.')) void disconnectGoogle()
               }}
-              className="min-h-12 rounded-xl border border-slate-700 font-semibold"
+              className="min-h-12 rounded-xl border border-neutral-700 font-semibold"
             >
               Disconnect
             </button>
           </div>
           {sheetId && (
-            <a href={`https://docs.google.com/spreadsheets/d/${sheetId}`} target="_blank" rel="noopener noreferrer" className="min-h-12 grid place-items-center rounded-xl bg-slate-800 font-semibold">
+            <a href={`https://docs.google.com/spreadsheets/d/${sheetId}`} target="_blank" rel="noopener noreferrer" className="min-h-12 grid place-items-center rounded-xl bg-neutral-800 font-semibold">
               Open the Sheet
             </a>
           )}
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-400">Connect once on each device. The first device creates the Sheet; the second finds it.</p>
+          <p className="text-sm text-neutral-400">Connect once on each device. The first device creates the Sheet; the second finds it.</p>
           {phase === 'error' && <p role="alert" className="text-sm text-red-300">{error}</p>}
-          <button disabled={!CLIENT_ID} onClick={() => void connectGoogle()} className="min-h-14 rounded-xl bg-orange-500 text-orange-950 font-bold disabled:opacity-40">
+          <button disabled={!CLIENT_ID} onClick={() => void connectGoogle()} className="min-h-14 rounded-xl bg-red-600 text-white font-bold disabled:opacity-40">
             Connect Google Drive
           </button>
         </>
@@ -136,13 +136,13 @@ function DeviceName() {
   const [draft, setDraft] = useState<string | null>(null)
   const value = draft ?? saved ?? defaultDeviceName()
   return (
-    <label className="flex flex-col gap-1 text-xs text-slate-400">
+    <label className="flex flex-col gap-1 text-xs text-neutral-400">
       This device's name (recorded on each set)
       <input
         value={value}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => void db.kv.put({ key: 'device', value: value.trim() || defaultDeviceName() })}
-        className="min-h-12 rounded-xl border border-slate-700 bg-slate-900 px-3 text-base text-white"
+        className="min-h-12 rounded-xl border border-neutral-700 bg-neutral-900 px-3 text-base text-white"
       />
     </label>
   )
@@ -168,19 +168,19 @@ function CueSettingsSection() {
     ['halfway', 'Halfway cue (phases over 45s)'],
   ]
   return (
-    <section aria-label="Workout cues" className="flex flex-col p-4 rounded-2xl bg-slate-900">
+    <section aria-label="Workout cues" className="flex flex-col p-4 rounded-2xl bg-neutral-900">
       <h2 className="font-semibold mb-1">Workout cues</h2>
       {toggles.map(([k, label]) => (
-        <label key={k} className="flex justify-between items-center min-h-14 border-b border-slate-800">
+        <label key={k} className="flex justify-between items-center min-h-14 border-b border-neutral-800">
           <span>{label}</span>
-          <input type="checkbox" checked={Boolean(s[k])} onChange={(e) => set({ [k]: e.target.checked })} className="w-7 h-7 accent-orange-500" />
+          <input type="checkbox" checked={Boolean(s[k])} onChange={(e) => set({ [k]: e.target.checked })} className="w-7 h-7 accent-red-600" />
         </label>
       ))}
-      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-slate-800">
+      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-neutral-800">
         <span className="text-sm">Every 5 seconds from</span>
         <Stepper label="5-second cue threshold" value={s.fiveSecondFrom} min={10} max={60} step={5} unit="s" onChange={(v) => set({ fiveSecondFrom: v })} />
       </div>
-      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-slate-800">
+      <div className="flex justify-between items-center gap-3 min-h-16 border-b border-neutral-800">
         <span className="text-sm">Every second below</span>
         <Stepper label="per-second threshold" value={s.perSecondBelow} min={4} max={15} unit="s" onChange={(v) => set({ perSecondBelow: v })} />
       </div>
@@ -191,7 +191,7 @@ function CueSettingsSection() {
           if (s.voice) setTimeout(() => say('Rest. Next, kettlebell swing, 12 kilos'), 450)
           if (s.haptics) vibrate(200)
         }}
-        className="mt-3 min-h-12 rounded-xl bg-slate-800 font-semibold"
+        className="mt-3 min-h-12 rounded-xl bg-neutral-800 font-semibold"
       >
         Test sound
       </button>

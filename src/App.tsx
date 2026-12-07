@@ -16,7 +16,7 @@ import { SettingsScreen } from './ui/SettingsScreen'
 
 function Header() {
   return (
-    <header className="sticky top-0 z-10 flex justify-between items-center px-5 py-3 bg-slate-950/95 backdrop-blur border-b border-slate-900">
+    <header className="sticky top-0 z-10 flex justify-between items-center px-5 py-3 bg-neutral-950/95 backdrop-blur border-b border-neutral-900">
       <span className="font-display font-bold">Workout</span>
       <SyncPill />
     </header>
@@ -32,13 +32,13 @@ const tabs = [
 
 function BottomNav() {
   return (
-    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-10 grid grid-cols-4 border-t border-slate-800 bg-slate-950 pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-10 grid grid-cols-4 border-t border-neutral-800 bg-neutral-950 pb-[env(safe-area-inset-bottom)]">
       {tabs.map((t) => (
         <NavLink
           key={t.to}
           to={t.to}
           end={t.end}
-          className={({ isActive }) => `min-h-16 grid place-items-center text-sm ${isActive ? 'font-bold text-orange-300' : 'text-slate-400'}`}
+          className={({ isActive }) => `min-h-16 grid place-items-center text-sm ${isActive ? 'font-bold text-red-400' : 'text-neutral-400'}`}
         >
           {t.label}
         </NavLink>
@@ -82,7 +82,7 @@ function Shell() {
         <Route path="/exercise/:id" element={<ExerciseScreen />} />
         <Route path="/equipment" element={<EquipmentScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/stats" element={<div className="p-5 text-slate-400">The weekly dashboard arrives in milestone 6.</div>} />
+        <Route path="/stats" element={<div className="p-5 text-neutral-400">The weekly dashboard arrives in milestone 6.</div>} />
       </Routes>
       {!playing && <BottomNav />}
     </>

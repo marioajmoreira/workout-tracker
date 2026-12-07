@@ -32,7 +32,7 @@ export function HomeScreen() {
   return (
     <Screen title="Hi Mario">
       {activeWorkout && (
-        <button onClick={() => nav(`/play/${activeWorkout.routineId}`)} className="flex justify-between items-center min-h-16 px-4 rounded-2xl bg-sky-400 text-sky-950 font-bold">
+        <button onClick={() => nav(`/play/${activeWorkout.routineId}`)} className="flex justify-between items-center min-h-16 px-4 rounded-2xl bg-white text-black font-bold">
           <span>Workout in progress · {activeWorkout.routineName}</span>
           <span>Resume ›</span>
         </button>
@@ -54,7 +54,7 @@ export function HomeScreen() {
             reset()
             nav('/library')
           }}
-          className="min-h-11 text-sm font-semibold text-orange-300"
+          className="min-h-11 text-sm font-semibold text-red-400"
         >
           + New playlist
         </button>
@@ -62,24 +62,24 @@ export function HomeScreen() {
 
       <ul className="flex flex-col gap-2">
         {routines.map((r) => (
-          <li key={r.id} className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-900">
+          <li key={r.id} className="flex flex-col gap-3 p-4 rounded-2xl bg-neutral-900">
             <div className="flex flex-col gap-1">
               <span className="font-semibold text-lg">{r.name}</span>
-              <span className="text-sm text-slate-400">{describe(r)}</span>
-              {!r.updated_at.startsWith('2000') && <span className="text-xs text-slate-500">Edited {formatDate(r.updated_at)}</span>}
+              <span className="text-sm text-neutral-400">{describe(r)}</span>
+              {!r.updated_at.startsWith('2000') && <span className="text-xs text-neutral-500">Edited {formatDate(r.updated_at)}</span>}
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <button onClick={() => nav(`/play/${r.id}`)} className="min-h-14 rounded-xl bg-orange-500 text-orange-950 font-bold">
+              <button onClick={() => nav(`/play/${r.id}`)} className="min-h-14 rounded-xl bg-red-600 text-white font-bold">
                 Start
               </button>
-              <button onClick={() => edit(r)} className="min-h-14 rounded-xl bg-slate-800 font-semibold">
+              <button onClick={() => edit(r)} className="min-h-14 rounded-xl bg-neutral-800 font-semibold">
                 Edit
               </button>
               <button
                 onClick={() => {
                   if (confirm(`Delete "${r.name}"?`)) void softDelete('routines', r.id)
                 }}
-                className="min-h-14 rounded-xl bg-slate-800 font-semibold text-red-300"
+                className="min-h-14 rounded-xl bg-neutral-800 font-semibold text-red-300"
               >
                 Delete
               </button>

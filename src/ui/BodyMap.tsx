@@ -46,14 +46,14 @@ const BACK: Shape[] = [
   ...mirrorEll('calves', 59, 250, 9, 24),
 ]
 
-export const NEUTRAL = '#1e2632'
+export const NEUTRAL = '#262626'
 
 function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: string, onPick?: (m: Muscle) => void) {
   return shapes.map((s, i) => {
     const common = {
       key: `${prefix}${i}`,
       fill: fill(s.m),
-      stroke: '#0b0f14',
+      stroke: '#0a0a0a',
       strokeWidth: 1.5,
       'data-muscle': s.m,
       ...(onPick ? { onClick: () => onPick(s.m), style: { cursor: 'pointer' } } : {}),
@@ -68,8 +68,8 @@ function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: 
 export function BodyMap({ fill, label, onPick }: { fill: (m: Muscle) => string; label: string; onPick?: (m: Muscle) => void }) {
   return (
     <svg viewBox="0 0 310 300" className="block w-full max-w-sm mx-auto" role="img" aria-label={label}>
-      <circle cx={75} cy={24} r={14} fill="#2b3442" />
-      <circle cx={235} cy={24} r={14} fill="#2b3442" />
+      <circle cx={75} cy={24} r={14} fill="#3a3a3a" />
+      <circle cx={235} cy={24} r={14} fill="#3a3a3a" />
       {draw(FRONT, 0, fill, 'f', onPick)}
       {draw(BACK, 160, fill, 'b', onPick)}
       <text x={75} y={296} textAnchor="middle" fill="#94a3b8" fontSize={12}>Front</text>
@@ -78,8 +78,8 @@ export function BodyMap({ fill, label, onPick }: { fill: (m: Muscle) => string; 
   )
 }
 
-export const PRIMARY = '#f97316'
-export const SECONDARY = '#8a4513'
+export const PRIMARY = '#ef4444'
+export const SECONDARY = '#7f1d1d'
 
 export function exerciseFill(primary: Muscle[], secondary: Muscle[]) {
   return (m: Muscle) => (primary.includes(m) ? PRIMARY : secondary.includes(m) ? SECONDARY : NEUTRAL)
