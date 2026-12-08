@@ -10,6 +10,7 @@ import { CombineScreen } from './ui/CombineScreen'
 import { EquipmentScreen } from './ui/EquipmentScreen'
 import { ExerciseEditScreen } from './ui/ExerciseEditScreen'
 import { ExerciseScreen } from './ui/ExerciseScreen'
+import { BodyEntryScreen, BodyScreen, MeasureGuideScreen } from './ui/BodyScreen'
 import { HealthScreen } from './ui/HealthScreen'
 import { HealthSessionScreen } from './ui/HealthSessionScreen'
 import { HistoryScreen, SessionDetailScreen } from './ui/HistoryScreen'
@@ -94,6 +95,9 @@ function Shell() {
         <Route path="/history/:id" element={<SessionDetailScreen />} />
         <Route path="/health" element={<HealthScreen />} />
         <Route path="/health/session" element={<HealthSessionScreen />} />
+        <Route path="/health/body" element={<BodyScreen />} />
+        <Route path="/health/body/guide" element={<MeasureGuideScreen />} />
+        <Route path="/health/body/:id" element={<BodyEntryScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/stats" element={<StatsScreen />} />
       </Routes>

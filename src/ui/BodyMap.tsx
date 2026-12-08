@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Muscle } from '../domain/types'
 import { MUSCLE_LABELS } from '../domain/muscles'
 
@@ -65,15 +66,16 @@ function draw(shapes: Shape[], dx: number, fill: (m: Muscle) => string, prefix: 
   })
 }
 
-export function BodyMap({ fill, label, onPick }: { fill: (m: Muscle) => string; label: string; onPick?: (m: Muscle) => void }) {
+export function BodyMap({ fill, label, onPick, overlay, frontOnly }: { fill: (m: Muscle) => string; label: string; onPick?: (m: Muscle) => void; overlay?: ReactNode; frontOnly?: boolean }) {
   return (
-    <svg viewBox="0 0 310 300" className="block w-full max-w-sm mx-auto" role="img" aria-label={label}>
+    <svg viewBox={frontOnly ? '0 0 150 300' : '0 0 310 300'} className={`block w-full mx-auto ${frontOnly ? 'max-w-[10rem]' : 'max-w-sm'}`} role="img" aria-label={label}>
       <circle cx={75} cy={24} r={14} fill="#d6d3d1" />
-      <circle cx={235} cy={24} r={14} fill="#d6d3d1" />
+      {!frontOnly && <circle cx={235} cy={24} r={14} fill="#d6d3d1" />}
       {draw(FRONT, 0, fill, 'f', onPick)}
-      {draw(BACK, 160, fill, 'b', onPick)}
+      {!frontOnly && draw(BACK, 160, fill, 'b', onPick)}
+      {overlay}
       <text x={75} y={296} textAnchor="middle" fill="#57534e" fontSize={12}>Front</text>
-      <text x={235} y={296} textAnchor="middle" fill="#57534e" fontSize={12}>Back</text>
+      {!frontOnly && <text x={235} y={296} textAnchor="middle" fill="#57534e" fontSize={12}>Back</text>}
     </svg>
   )
 }

@@ -1,4 +1,4 @@
-import { MUSCLES, type Muscle, type TableName } from '../domain/types'
+import { BODY_SITES, MUSCLES, type Muscle, type TableName } from '../domain/types'
 
 /** A cell as the Sheets API returns it with valueRenderOption=UNFORMATTED_VALUE. */
 export type Cell = string | number | boolean | null | undefined
@@ -72,6 +72,12 @@ export const SPECS: TableSpec[] = [
       c('id', 'text'), c('type', 'text'), c('started_at', 'date'), c('ended_at', 'date?'), c('duration_s', 'int'), c('target_s', 'num?'),
       c('temperature_c', 'num?'), c('breathing_pattern', 'text'), c('feel', 'text'), c('notes', 'text'), c('device', 'text'), ...SYNC,
     ],
+  },
+  {
+    table: 'body',
+    tab: 'Body',
+    key: 'id',
+    columns: [c('id', 'text'), c('date', 'date'), c('weight_kg', 'num?'), c('height_cm', 'num?'), c('bmi', 'num?'), ...BODY_SITES.map((s) => c(s, 'num?')), c('notes', 'text'), c('device', 'text'), ...SYNC],
   },
   {
     table: 'settings',
@@ -226,5 +232,6 @@ export const SAFE_TO_EDIT: Record<string, string[]> = {
   Sessions: ['notes', 'deleted'],
   Sets: ['actual_reps', 'weight_kg', 'rpe', 'feel', 'notes', 'deleted'],
   Health: ['duration_s', 'temperature_c', 'feel', 'notes', 'deleted'],
+  Body: ['date', 'weight_kg', 'height_cm', 'any measurement column', 'notes', 'deleted'],
   Settings: ['value'],
 }

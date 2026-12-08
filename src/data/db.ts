@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Equipment, Exercise, HealthSession, OutboxEntry, Routine, Session, SetLog, SettingRow, TableName } from '../domain/types'
+import type { BodyEntry, Equipment, Exercise, HealthSession, OutboxEntry, Routine, Session, SetLog, SettingRow, TableName } from '../domain/types'
 
 /** Per-row bookkeeping for sync: what the row looked like the last time we saw it in the Sheet. */
 export interface RowMeta {
@@ -24,6 +24,7 @@ export class WorkoutDB extends Dexie {
   sets!: Table<SetLog, string>
   settings!: Table<SettingRow, string>
   health!: Table<HealthSession, string>
+  body!: Table<BodyEntry, string>
   outbox!: Table<OutboxEntry, number>
   rowMeta!: Table<RowMeta, [TableName, string]>
   /** Device-local values that never sync (spreadsheetId, device name, seeded flag). */
@@ -44,6 +45,8 @@ export class WorkoutDB extends Dexie {
     })
     // v2: sauna and cold plunge sessions.
     this.version(2).stores({ health: 'id, type, started_at, updated_at' })
+    // v3: body weight and measurements.
+    this.version(3).stores({ body: 'id, date, updated_at' })
   }
 }
 

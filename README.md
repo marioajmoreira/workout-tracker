@@ -14,6 +14,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | 3 | Routine builder (blocks, modes, timer method per block) | ✅ |
 | 4 | Workout player, Interval + Tabata timers, cues, set logging during rest | ✅ |
 | 4b | Health: sauna and cold plunge timers with guided breathing | ✅ |
+| 6b | Health → Body: weight, BMI, measurements, measuring guide | ✅ |
 | 5 | History, PRs, estimated 1RM, charts, progression hints | ✅ |
 | 6 | Weekly dashboard, muscle heatmap, PWA polish, setup guide | ✅ |
 
@@ -85,6 +86,18 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 - **This week** totals (minutes and sessions, week starts Monday), recent sessions with delete, short safety notes.
 - Sessions sync to a new **Health** tab in the Sheet (added automatically to existing Sheets).
 
+### Health → Body: weight, BMI and measurements
+- **Health has two tabs**: **Recovery** (sauna, cold plunge) and **Body**.
+- **Body** shows latest weight (and change since the last weigh-in), **BMI** with its WHO category, height, and
+  **waist ÷ height** (UK NICE guidance: keep it under 0.5). A note explains that BMI reads high for muscular builds.
+- **Log weight**: quick sheet with ±0.1 kg / ±1 kg buttons, BMI shown live.
+- **Log measurements**: weight plus 14 sites (neck, shoulders, chest, waist, belly, hips, left/right upper arm, forearm, thigh, calf),
+  all optional; your last reading shows in grey; the date can be changed for back-filling; edit or delete any entry later.
+- **How to measure**: every site has a **How?** button with a body diagram marking where the tape goes, plus where/how text;
+  a full guide page adds the rules for consistent readings (same time of day, tape level and snug, measure after a normal breath out, twice).
+- **Over time** chart per metric (weight, BMI or any measured site) and a table of latest values with change vs last and vs first.
+- Synced to a new **Body** tab in the Sheet (BMI written as a column for your own analysis); existing Sheets get the tab automatically.
+
 ### Milestone 5: performance
 - **Per exercise** (on its page): records for heaviest weight, most reps at that weight (and at every weight),
   best estimated 1RM (Epley, only from sets of 1–12 reps; off for ballistic, mobility and combined moves) and best session volume.
@@ -131,6 +144,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | Health | Sauna: breathing pattern | Box 4-4-4-4 | 5 patterns | Synced |
 | Health | Cold plunge: target time | 3 min | 0.5–15 min, step 0.5 | Synced |
 | Health | Cold plunge: temperature | empty | any °C | Synced |
+| Health → Body | Height (used for BMI and waist ÷ height) | empty | 100–230 cm | Synced |
 | Health | Cold plunge: breathing pattern | Long exhale 4-8 | 5 patterns | Synced |
 | Health session | Target ± during the session | | sauna ±5 min (up to 120), cold ±30 s (up to 30 min) | This session |
 | Health session | Guided breathing on/off, Voice guide on/off, pattern | On / Off / per type | | This session |
@@ -140,7 +154,7 @@ Live: `https://marioajmoreira.github.io/workout-tracker/` · Look and feel: ligh
 | Stats | Week shown | This week | ‹ › past weeks | This screen |
 | Playlist editor | Block and exercise settings (see Milestone 3) | | | Synced (per playlist) |
 
-Synced settings live in the Sheet's **Settings** tab as JSON values under the keys `cues` and `health`.
+Synced settings live in the Sheet's **Settings** tab as JSON values under the keys `cues`, `health` and `body`.
 Health sessions use the workout cue settings for voice, beeps and vibration.
 
 **Fixed for now** (not yet in Settings): get-ready countdown 5 s; rest between blocks 60 s; duration estimate assumes 3 s per rep;
@@ -161,7 +175,7 @@ new Interval block 3 rounds / 30 s between exercises / 90 s between rounds / 40 
 
 ## Google Sheet
 
-- Tabs: Equipment, Exercises, Routines, Sessions, Sets, Health, Settings. Row 1 is the header; one record per row.
+- Tabs: Equipment, Exercises, Routines, Sessions, Sets, Health, Body, Settings. Row 1 is the header; one record per row.
 - The Google token is kept in memory only, so after the app is closed the header shows **Tap to sync**:
   one tap re-authorises (no password, the Google window closes by itself).
 
@@ -177,6 +191,7 @@ The app picks up hand edits on the next sync. You do **not** need to touch `upda
 | Sessions | notes, deleted |
 | Sets | actual_reps, weight_kg, rpe, feel, notes, deleted |
 | Health | duration_s, temperature_c, feel, notes, deleted |
+| Body | date, weight_kg, height_cm, any measurement column, notes, deleted (bmi is recalculated by the app) |
 | Settings | value |
 
 Rules: never edit an `id`; to remove something set `deleted` to TRUE (deleting the row makes the app

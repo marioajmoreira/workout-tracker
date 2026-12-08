@@ -36,7 +36,7 @@ async function enqueue(d: WorkoutDB, table: TableName, id: string, now: string) 
 
 /** Finds the app's spreadsheet (second device) or creates it (first device). Cached on the device. */
 /** Bump when a tab is added, so existing Sheets get the new tab on their next sync. */
-export const SHEET_SCHEMA_VERSION = 2
+export const SHEET_SCHEMA_VERSION = 3
 
 export async function ensureSpreadsheet({ db: d, api }: SyncDeps): Promise<{ id: string; created: boolean }> {
   const cached = (await d.kv.get('spreadsheetId'))?.value as string | undefined

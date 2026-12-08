@@ -6,6 +6,7 @@ import { setSetting, softDelete } from '../data/repo'
 import { formatDateTime } from '../domain/dates'
 import type { HealthType } from '../domain/types'
 import { DEFAULT_PATTERN, DEFAULT_TARGET_S, HEALTH_LABEL, PATTERNS, startClock, weekTotals, type HealthClock } from '../health/health'
+import { HealthTabs } from './BodyScreen'
 import { Screen, Stepper } from './common'
 
 export interface ActiveHealth {
@@ -59,6 +60,7 @@ export function HealthScreen() {
 
   return (
     <Screen title="Health">
+      <HealthTabs />
       {active && (
         <button onClick={() => nav('/health/session')} className="flex justify-between items-center min-h-16 px-4 rounded-2xl bg-stone-950 text-white font-bold">
           <span>{HEALTH_LABEL[active.type]} in progress</span>

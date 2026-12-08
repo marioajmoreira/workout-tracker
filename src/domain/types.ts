@@ -168,7 +168,25 @@ export interface HealthSession extends SyncFields {
   device: string
 }
 
-export type TableName = 'equipment' | 'exercises' | 'routines' | 'sessions' | 'sets' | 'settings' | 'health'
+export const BODY_SITES = [
+  'neck_cm', 'shoulders_cm', 'chest_cm', 'waist_cm', 'belly_cm', 'hips_cm',
+  'arm_l_cm', 'arm_r_cm', 'forearm_l_cm', 'forearm_r_cm', 'thigh_l_cm', 'thigh_r_cm', 'calf_l_cm', 'calf_r_cm',
+] as const
+export type BodySite = (typeof BODY_SITES)[number]
+
+/** One weigh-in / measuring session. Every measurement is optional. */
+export interface BodyEntry extends SyncFields, Partial<Record<BodySite, number | null>> {
+  date: string
+  weight_kg: number | null
+  /** Height at the time, so BMI history stays right if height is changed later. */
+  height_cm: number | null
+  /** Derived from weight and height when saved; written to the Sheet for analysis. The app always recomputes it. */
+  bmi?: number | null
+  notes: string
+  device: string
+}
+
+export type TableName = 'equipment' | 'exercises' | 'routines' | 'sessions' | 'sets' | 'settings' | 'health' | 'body'
 
 export interface OutboxEntry {
   seq?: number
